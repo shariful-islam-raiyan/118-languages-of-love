@@ -192,15 +192,15 @@
       .art-scroll.zoomed { overflow: auto; max-height: 80vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
       .art-inner { position: relative; width: 100%; }
       .art-scroll.zoomed .art-inner { width: 280%; }
-      /* The mosaic is pre-rendered once; the reveal slices it into
-         one thin strip per text line and slides those lines in
-         (below) — never a per-frame redraw of thousands of lines. */
+      /* The mosaic is pre-rendered once; the reveal zooms out from
+         the pastel poster (below) — never a per-frame redraw of
+         thousands of lines at full detail. */
       .art-clip { position: relative; overflow: hidden; }
       .art-zoom { transform-origin: 50% 42%; backface-visibility: hidden; }
       .art-zoom.animating { will-change: transform; }
       #artCanvas { display: block; width: 100%; height: auto; max-width: 100%; cursor: crosshair; transition: opacity 0.22s ease; }
-      /* The portrait stays fully concealed while it loads and while the
-         single-line reveal plays; it is only uncovered at the settle.
+      /* The portrait stays fully concealed while it loads; it is only
+         uncovered once loading reaches 100% and the reveal begins.
          visibility (not just opacity) so concealment is instant — a
          fading canvas could still be glimpsed through the gate. */
       #artCanvas.concealed { opacity: 0; visibility: hidden; }
@@ -252,28 +252,28 @@
         transition: width 0.35s ease;
       }
 
-      /* ---------- single opening line + lines arriving one by one ---------- */
-      .hero-line {
-        position: absolute; inset: 0; z-index: 9; pointer-events: none;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 10px; text-align: center; padding: 20px;
-        opacity: 0; visibility: hidden; will-change: transform, opacity;
+      /* giant-poster zoom layers: pastel mosaic bitmap (transformed),
+         crisp text overlay drawn per frame at close-up scale, vignette */
+      .pastel-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6;
+        display: block; pointer-events: none; visibility: hidden;
+        backface-visibility: hidden;
       }
-      .hero-line.on { visibility: visible; }
-      .hero-line .hero-phrase {
-        font-family: "Playfair Display", "Hind Siliguri", serif; font-style: italic; font-weight: 800;
-        line-height: 1.15; overflow-wrap: anywhere;
-        background: linear-gradient(95deg, var(--rose-2), var(--rose), var(--gold));
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-      }
-      .hero-line .hero-lang {
-        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
-        color: var(--gold-2);
-      }
-      /* one canvas the lines are painted onto, strip by strip */
+      .pastel-canvas.on { visibility: visible; }
       .lines-canvas {
         position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8;
         display: block; pointer-events: none; visibility: hidden;
+      }
+      .vignette {
+        position: absolute; inset: 0; z-index: 7; pointer-events: none;
+        background: radial-gradient(ellipse 72% 62% at 50% 44%, transparent 52%, rgba(0,0,0,0.55) 100%);
+        opacity: 0; visibility: hidden;
+      }
+      .vignette.on { visibility: visible; }
+      /* colour spotlight that follows the pointer over the portrait */
+      .spot-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+        display: block; pointer-events: none;
       }
       .lines-canvas.on { visibility: visible; }
       #origOverlay {
@@ -559,13 +559,12 @@
         <p class="sub">
           Upload a photo and watch it reappear in thousands of tiny
           <strong>“I love you”</strong> phrases from <strong><span class="lang-count">118</span> languages</strong> —
-          first a single line, big and alone, then — as it slowly shrinks into its place —
-          thousands more lines fly in from above, below, the left and the right until the
-          whole portrait is complete.
+          it begins as one giant glowing line, then the camera pulls back through a tapestry
+          of pastel words until the colours drain away and your portrait stands revealed.
         </p>
         <div class="steps">
           <span class="step"><b>1</b> Upload your photo</span>
-          <span class="step"><b>2</b> Watch the lines arrive</span>
+          <span class="step"><b>2</b> Watch the zoom-out reveal</span>
           <span class="step"><b>3</b> Download &amp; send it with love</span>
         </div>
       </header>
@@ -605,14 +604,13 @@
                       aria-label="Your photo recreated from I love you lines in 118 languages. Hover, tap, or use the arrow keys to discover the language of any line."></canvas>
                   </div>
                 </div>
+                <canvas class="spot-canvas" id="spotCanvas" aria-hidden="true"></canvas>
                 <img id="origOverlay" alt="Your original photo" />
                 <div class="divider" id="divider"></div>
                 <div class="highlight" id="highlight" aria-hidden="true"></div>
+                <canvas class="pastel-canvas" id="pastelCanvas" aria-hidden="true"></canvas>
+                <div class="vignette" id="vignette" aria-hidden="true"></div>
                 <canvas class="lines-canvas" id="linesCanvas" aria-hidden="true"></canvas>
-                <div class="hero-line" id="heroLine" aria-hidden="true">
-                  <span class="hero-phrase" id="heroPhrase">I love you</span>
-                  <span class="hero-lang" id="heroLang">English</span>
-                </div>
                 <div class="load-gate" id="loadGate" role="status" aria-live="polite" aria-label="Preparing your portrait">
                   <div class="gate-ring" aria-hidden="true">
                     <svg viewBox="0 0 132 132">
@@ -637,13 +635,13 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
                   <span>Zoom</span>
                 </button>
-                <div class="progress-pill" id="progressPill"><span id="progressText">One line… then lines from every side</span> <span class="pct" id="progressPct">0%</span></div>
+                <div class="progress-pill" id="progressPill"><span id="progressText">One glowing line…</span> <span class="pct" id="progressPct">0%</span></div>
               </div>
             </div>
           </div>
           <input class="compare-range" id="compareRange" type="range" min="0" max="100" value="50" aria-label="Compare the original photo with the love art" />
           <p class="stats"><span class="n" id="statLangs">—</span> languages &nbsp;•&nbsp; <span class="n" id="statLines">—</span> lines &nbsp;•&nbsp; <span class="n" id="statRes">HD</span></p>
-          <p class="hint"><strong>Hover or tap any line to see its language.</strong><br />Zoom in — or download the HD image — to read every phrase in fine detail.</p>
+          <p class="hint"><strong>Move your cursor or finger over the portrait</strong> — colour glows back inside the spotlight, and any line tells you its language.<br />Zoom in — or download the HD image — to read every phrase in fine detail.</p>
         </section>
 
         <div class="side">
@@ -700,7 +698,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
                 <span id="videoBtnLabel">Download Video</span>
               </button>
-              <p class="video-status" id="videoStatus" aria-live="polite">The video captures the full reveal — one big line first, shrinking into place as thousands more lines arrive from above, below, left and right — with a moment at the end to admire the finished portrait.</p>
+              <p class="video-status" id="videoStatus" aria-live="polite">The video captures the full reveal — one giant glowing line, a slow pull-back through thousands of pastel words as the portrait resolves in black &amp; white — then a colour spotlight tours the face before the final portrait.</p>
               <div class="actions-row">
                 <button class="btn btn-ghost" id="replayBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/></svg>
@@ -909,23 +907,24 @@
       var FONT_STACK = '"Manrope","Hind Siliguri","Noto Sans Bengali","Noto Sans",system-ui,sans-serif';
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       /* The reveal, shared frame-for-frame by the screen animation and
-         the video recorder, exactly as asked:
-         Phase A (~0.8s) — ONE single line of the portrait, big and
-         alone in the centre.
-         Phase B (~4.1s) — that line gradually SHRINKS toward its true
-         size and place in the mosaic while the rest of the portrait
-         assembles around it LINE BY LINE: the pre-rendered mosaic is
-         sliced into one thin horizontal strip per text row (never
-         boxes), and each line slides in from around — alternating
-         left, right, and some from above or below — in a smooth wave
-         spreading out from the centre line, nearest lines first.
-         Every line fades in while it travels and eases out on a long
-         silky curve, settling exactly into its own row until the
-         lines have joined into the complete portrait. Strips are
-         pre-rendered slices (drawImage per row, settled lines baked
-         into a layer once): 60fps, no per-frame text rendering. */
-      var REVEAL_MS = 4950, VIDEO_HOLD_MS = 1300;
-      var HERO_IN_MS = 550, HERO_HOLD_END = 800, HERO_SHRINK_END = 3850;
+         the video recorder: ONE continuous camera zoom-out from a huge
+         text poster, exactly as asked. It opens in extreme close-up on
+         giant glowing serif lines on pure black — one central line
+         prominent, cropped lines in other scripts above and below,
+         soft pastel cream / pink / lavender with bloom and sparkles.
+         The whole text field then scales down continuously, slow at
+         first and accelerating (log-scale easing), through a dense
+         multilingual tapestry; as the zoom completes the colours
+         drain away and the tonal pattern resolves — purely by scale
+         plus desaturation — into the black-and-white portrait, its
+         thousands of tiny lines visible as fine grain. No flying
+         pieces, no strips, no tiles: one poster, one pull-back.
+         Close-up text is drawn crisp per frame (only the visible
+         cells, a handful at first); the pastel mosaic bitmap beneath
+         takes over as the tapestry densifies, then crossfades into
+         the detailed final portrait in the last moments. */
+      var REVEAL_MS = 5400, VIDEO_SPOT_MS = 2800, VIDEO_HOLD_MS = 800;
+      var ZOOM_HOLD_MS = 950, ZOOM_START = 78, ZOOM_HOLD_END = 62;
       function easeInOutQuart(f) {
         return f < 0.5 ? 8 * f * f * f * f : 1 - Math.pow(-2 * f + 2, 4) / 2;
       }
@@ -933,149 +932,264 @@
         return f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
       }
       function easeOutCubic(f) { return 1 - Math.pow(1 - f, 3); }
-      /* long silky settle: fast graceful entry, then a slow glide
-         into the exact row — derivative zero at the end, no jump */
-      function easeOutQuart(f) { return 1 - Math.pow(1 - f, 4); }
-      function heroStateAt(ms) {
-        var opacity, scale, shrinkF = 0, langOpacity = 1;
-        if (ms < HERO_IN_MS) {
-          var f = easeOutCubic(clamp01(ms / HERO_IN_MS));
-          opacity = f; scale = 0.82 + 0.18 * f;
-        } else if (ms < HERO_HOLD_END) {
-          opacity = 1;
-          scale = 1 + 0.015 * ((ms - HERO_IN_MS) / (HERO_HOLD_END - HERO_IN_MS));
-        } else if (ms < HERO_SHRINK_END) {
-          /* the one line slowly becomes smaller, travelling to its
-             exact place in the portrait as the other lines arrive */
-          shrinkF = easeInOutCubic(clamp01((ms - HERO_HOLD_END) / (HERO_SHRINK_END - HERO_HOLD_END)));
-          scale = 1.015 + (0.05 - 1.015) * shrinkF;
-          opacity = shrinkF < 0.78 ? 1 : 1 - (shrinkF - 0.78) / 0.22;
-          langOpacity = clamp01(1 - shrinkF / 0.22);
-        } else { opacity = 0; scale = 0.05; shrinkF = 1; langOpacity = 0; }
-        return { opacity: opacity, scale: scale, shrinkF: shrinkF, langOpacity: langOpacity };
+      function smoothstep(a, b, x) {
+        var f = clamp01((x - a) / (b - a));
+        return f * f * (3 - 2 * f);
       }
-      /* Line layout in fractions of the portrait frame, so the screen
-         (preview slices) and the video (full-res slices) share it.
-         ONE strip per text row — a thin horizontal line, never a box.
-         Each line knows which side it arrives from (alternating left /
-         right, with some dropping from above or rising from below),
-         how far out it starts, and when: a wave spreading up and down
-         from the centre line, nearest lines first. */
-      var lineLayoutCache = null, lineLayoutKey = "";
-      function lineLayout() {
-        var key = state.fullW + "x" + state.fullH + ":" + state.imgH +
-                  ":" + state.rows + ":" + state.cellH;
-        if (lineLayoutCache && lineLayoutKey === key) return lineLayoutCache;
-        var rows = Math.max(1, state.rows);
-        var cellH = state.cellH || (state.imgH / rows);
-        var centre = Math.floor(rows * 0.42);
-        var maxDist = Math.max(centre, rows - 1 - centre, 1);
-        var rand = seeded(20261226);
-        /* entry sides alternate so neighbouring lines sweep in from
-           opposite directions and join; T/B lines drop/rise in */
-        var pattern = ["L", "R", "L", "T", "R", "L", "R", "B", "L", "R"];
-        var lines = [];
-        function addLine(idx, y0, y1, dist) {
-          var side = pattern[idx % pattern.length];
-          var ox = 0, oy = 0;
-          if (side === "L" || side === "R") {
-            ox = (side === "L" ? -1 : 1) * (0.30 + rand() * 0.20);
-            oy = (rand() - 0.5) * 0.016; /* slight vertical settle */
-          } else if (side === "T") {
-            oy = -(0.10 + rand() * 0.09);
-            ox = (rand() - 0.5) * 0.12;
-          } else {
-            oy = 0.10 + rand() * 0.09;
-            ox = (rand() - 0.5) * 0.12;
-          }
-          lines.push({
-            y0: y0, y1: y1, ox: ox, oy: oy,
-            delay: 820 + Math.pow(dist, 0.85) * 2250 + rand() * 80,
-            dur: 1450 + (1 - dist) * 160 + rand() * 200
-          });
+      /* Camera state at time ms: scale S (78 = extreme close-up on the
+         central line, 1 = full portrait), how far colour has drained,
+         how far the pastel poster has crossfaded into the final
+         portrait, crisp-overlay and sparkle strength, gentle drift. */
+      function zoomStateAt(ms) {
+        var S;
+        if (ms < ZOOM_HOLD_MS) {
+          /* opening: giant lines float almost still, shimmering */
+          var hf = easeOutCubic(clamp01(ms / ZOOM_HOLD_MS));
+          S = ZOOM_START + (ZOOM_HOLD_END - ZOOM_START) * hf;
+        } else {
+          var p = clamp01((ms - ZOOM_HOLD_MS) / (REVEAL_MS - ZOOM_HOLD_MS));
+          /* slow start, accelerating pull-back: log scale eased in */
+          var e = Math.pow(p, 1.32);
+          S = Math.exp(Math.log(ZOOM_HOLD_END) * (1 - e));
+          if (p >= 1) S = 1;
         }
-        for (var r = 0; r < rows; r++) {
-          addLine(r,
-            r * cellH / state.fullH,
-            Math.min(state.imgH, (r + 1) * cellH) / state.fullH,
-            Math.abs(r - centre) / maxDist);
-        }
-        /* the name band below the portrait joins last, in thin strips */
-        if (state.fullH > state.imgH) {
-          var band = state.fullH - state.imgH;
-          var n = Math.max(4, Math.min(10, Math.round(band / 14)));
-          for (var i = 0; i < n; i++) {
-            addLine(rows + i,
-              (state.imgH + band * i / n) / state.fullH,
-              (state.imgH + band * (i + 1) / n) / state.fullH, 1);
-            lines[lines.length - 1].delay += i * 45;
-          }
-        }
-        lineLayoutCache = lines; lineLayoutKey = key;
-        return lines;
-      }
-      /* dx/dy are fractions of the frame width/height still to travel */
-      function lineStateAt(ms, s) {
-        var f = clamp01((ms - s.delay) / s.dur);
-        if (f <= 0) return { f: 0, opacity: 0, dx: s.ox, dy: s.oy };
-        if (f >= 1) return { f: 1, opacity: 1, dx: 0, dy: 0 };
-        var e = easeOutQuart(f);
+        var logS = Math.log(Math.max(1, S));
+        var driftAmp = clamp01(logS / Math.log(ZOOM_HOLD_END));
         return {
-          f: f,
-          opacity: easeOutCubic(clamp01(f / 0.42)),
-          dx: s.ox * (1 - e),
-          dy: s.oy * (1 - e)
+          S: S,
+          desat: smoothstep(4250, 5250, ms),
+          finalFade: smoothstep(4600, REVEAL_MS, ms),
+          overlayAlpha: clamp01((S - 2.7) / 1.5) * clamp01(ms / 160 + 0.15),
+          sparkle: clamp01((logS - Math.log(3.5)) / (Math.log(ZOOM_HOLD_END) - Math.log(3.5))),
+          driftX: Math.sin(ms * 0.00062) * 7 * driftAmp,
+          driftY: Math.cos(ms * 0.00047) * 5 * driftAmp,
+          vignette: 0.35 + 0.65 * driftAmp
         };
       }
-      /* Paint the lines of the pre-rendered mosaic `src` onto `g`
-         (W x H) at time ms. Lines that have settled are baked once
-         into a layer and never redrawn; only the lines still in
-         flight are drawn each frame, each a single drawImage slice.
-         The caller fills the background first. */
-      function createStripPainter() {
-        return {
-          settled: document.createElement("canvas"),
-          flags: null, layout: null, lastMs: -1, flight: []
-        };
+      function focalFrac() {
+        return { x: 0.5, y: (state.imgH * 0.42) / Math.max(1, state.fullH) };
       }
-      function drawStrip(g, src, s, W, H, dxPx, dyPx) {
-        var sy0 = Math.floor(s.y0 * src.height);
-        var sy1 = Math.ceil(s.y1 * src.height);
-        g.drawImage(src, 0, sy0, src.width, Math.max(1, sy1 - sy0),
-          dxPx, s.y0 * H + dyPx, W, (s.y1 - s.y0) * H + 1);
+      /* soft pastel palette: cream/yellow, pink, lavender, peach, a
+         whisper of cyan — hue assigned per text row so the poster
+         reads as horizontal bands of colour, like the reference */
+      var PASTEL_HUES = [47, 337, 272, 19, 318, 42, 262, 350];
+      function rowHueIdx(row) {
+        var h = Math.imul(row + 1, 2654435761) >>> 0;
+        return h % PASTEL_HUES.length;
       }
-      function paintStrips(painter, g, src, W, H, ms) {
-        var layout = lineLayout();
-        if (painter.layout !== layout || painter.settled.width !== W ||
-            painter.settled.height !== H || ms < painter.lastMs) {
-          painter.layout = layout;
-          painter.settled.width = W; painter.settled.height = H;
-          painter.flags = new Uint8Array(layout.length);
-          painter.settled.getContext("2d").clearRect(0, 0, W, H);
+      /* Per-cell pastel + grey tones. Lightness encodes the portrait
+         tone, so draining saturation resolves the face: bright areas
+         are pale cream, shadows deep muted colour, on pure black. */
+      function cellTones(c) {
+        if (c._pastel) return c;
+        var lumRaw = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+        var base = clamp01(lumRaw + c.delta * 1.15);
+        var mc = clamp01(0.5 + (base - 0.45) * 1.8);
+        mc = mc * 0.55 + (mc * mc * (3 - 2 * mc)) * 0.45;
+        var hue = PASTEL_HUES[rowHueIdx(c.row)];
+        var sat = 0.60 - mc * 0.26;
+        var light = (0.19 + mc * 0.66) * (1 - c.edge * 0.35);
+        var rgb = hslToRgb(hue, sat, clamp01(light));
+        c._pr = rgb[0]; c._pg = rgb[1]; c._pb = rgb[2];
+        var grey = Math.round(clamp01(0.09 + Math.pow(mc, 0.95) * 0.91) * (1 - c.edge * 0.65) * 255);
+        c._grey = grey;
+        c._pastel = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+        return c;
+      }
+      var sparklePts = null;
+      function getSparkles() {
+        if (sparklePts) return sparklePts;
+        var rand = seeded(777), pts = [];
+        for (var i = 0; i < 80; i++) {
+          pts.push({ x: rand(), y: rand(), r: 0.8 + rand() * 2.1, ph: rand() * 6.283, sp: 0.6 + rand() * 1.6 });
         }
-        painter.lastMs = ms;
-        var sctx = painter.settled.getContext("2d");
-        var flight = painter.flight;
-        flight.length = 0;
-        for (var i = 0; i < layout.length; i++) {
-          if (painter.flags[i]) continue;
-          var st = lineStateAt(ms, layout[i]);
-          if (st.f >= 1) {
-            /* settled exactly into its row: bake it, pixel-perfect */
-            drawStrip(sctx, src, layout[i], W, H, 0, 0);
-            painter.flags[i] = 1;
-          } else if (st.opacity > 0) {
-            flight.push(i, st.opacity, st.dx, st.dy);
+        sparklePts = pts;
+        return pts;
+      }
+      /* Draw the crisp close-up text layer (visible cells only) plus
+         sparkles onto g (W x H) at time ms. Used identically by the
+         screen reveal and the video recorder. */
+      function paintZoomOverlay(g, W, H, ms, zs) {
+        if (zs.overlayAlpha <= 0.003 && zs.sparkle <= 0.003) return;
+        var S = zs.S, focal = focalFrac();
+        var hero = centreCell();
+        if (zs.overlayAlpha > 0.003 && state.cells.length) {
+          /* visible cell window under the camera */
+          var xMin = state.fullW * (focal.x + (-0.18 - focal.x) / S);
+          var xMax = state.fullW * (focal.x + (1.18 - focal.x) / S);
+          var yMin = state.fullH * (focal.y + (-0.18 - focal.y) / S);
+          var yMax = state.fullH * (focal.y + (1.18 - focal.y) / S);
+          var col0 = Math.max(0, Math.floor(xMin / state.cellW));
+          var col1 = Math.min(state.cols - 1, Math.ceil(xMax / state.cellW));
+          var row0 = Math.max(0, Math.floor(yMin / state.cellH));
+          var row1 = Math.min(state.rows - 1, Math.ceil(yMax / state.cellH));
+          var visible = (col1 - col0 + 1) * (row1 - row0 + 1);
+          if (visible <= 9500) {
+            g.save();
+            g.textAlign = "left";
+            g.textBaseline = "middle";
+            var glow = S > 16;
+            var lastFont = "", lastFill = "", fontCache = {};
+            var desat = zs.desat;
+            for (var row = row0; row <= row1; row++) {
+              for (var col = col0; col <= col1; col++) {
+                var c = state.cells[row * state.cols + col];
+                if (!c) continue;
+                var fontPx = c.size / state.fullW * W * S;
+                if (fontPx < 2.2) continue;
+                var sx = W * focal.x + zs.driftX + (c.x / state.fullW - focal.x) * W * S;
+                var sy = H * focal.y + zs.driftY + (c.y / state.fullH - focal.y) * H * S;
+                if (sx < -W * 0.45 || sx > W * 1.45 || sy < -H * 0.12 || sy > H * 1.12) continue;
+                cellTones(c);
+                var isHero = c === hero;
+                var alpha = zs.overlayAlpha;
+                if (isHero) continue; /* drawn last, on top */
+                var qFont = Math.round(fontPx * 2) / 2;
+                var font = fontCache[qFont] || (fontCache[qFont] =
+                  "600 " + qFont.toFixed(1) + "px 'Playfair Display','Hind Siliguri',serif");
+                if (font !== lastFont) { lastFont = font; g.font = font; }
+                var fill;
+                if (desat <= 0.01) fill = c._pastel;
+                else {
+                  var dKey = Math.round(desat * 24);
+                  if (c._dKey !== dKey) {
+                    c._dKey = dKey;
+                    var rr = Math.round(c._pr + (c._grey - c._pr) * desat);
+                    var gg = Math.round(c._pg + (c._grey - c._pg) * desat);
+                    var bb = Math.round(c._pb + (c._grey - c._pb) * desat);
+                    c._dFill = "rgb(" + rr + "," + gg + "," + bb + ")";
+                  }
+                  fill = c._dFill;
+                }
+                if (fill !== lastFill) { lastFill = fill; g.fillStyle = fill; }
+                if (glow && fontPx > 15) { g.shadowBlur = 16; g.shadowColor = fill; }
+                else if (g.shadowBlur) g.shadowBlur = 0;
+                g.globalAlpha = alpha;
+                var tw = c.tw / state.fullW * W * S;
+                g.fillText(c.text, sx - tw / 2, sy + fontPx * 0.04);
+              }
+            }
+            /* the one central line on top: cream melting into pink,
+               glowing, a single phrase held large */
+            if (hero) {
+              var hFontPx = hero.size / state.fullW * W * S;
+              var heroFont2 = Math.max(hFontPx * 1.18, W * 0.085 * Math.min(1, S / ZOOM_HOLD_END + 0.25));
+              if (heroFont2 > 9) {
+                var hx = W * focal.x + zs.driftX + (hero.x / state.fullW - focal.x) * W * S;
+                var hy = H * focal.y + zs.driftY + (hero.y / state.fullH - focal.y) * H * S;
+                var hgrad = g.createLinearGradient(hx - W * 0.34, 0, hx + W * 0.34, 0);
+                hgrad.addColorStop(0, "#f7e7b4");
+                hgrad.addColorStop(0.52, "#ffd9a8");
+                hgrad.addColorStop(1, "#ff9ebb");
+                g.globalAlpha = Math.min(1, zs.overlayAlpha * 1.15);
+                g.font = "italic 700 " + heroFont2.toFixed(1) + "px 'Playfair Display','Hind Siliguri',serif";
+                g.textAlign = "center";
+                if (glow) { g.shadowBlur = 26; g.shadowColor = "rgba(255,150,180,0.85)"; }
+                g.fillStyle = hgrad;
+                g.fillText(hero.phrase, hx, hy, W * 0.94);
+                g.shadowBlur = 0;
+              }
+            }
+            g.restore();
           }
         }
-        g.drawImage(painter.settled, 0, 0);
-        for (var j = 0; j < flight.length; j += 4) {
-          g.globalAlpha = flight[j + 1];
-          drawStrip(g, src, layout[flight[j]], W, H,
-            flight[j + 2] * W, flight[j + 3] * H);
+        if (zs.sparkle > 0.003) {
+          g.save();
+          var pts = getSparkles();
+          for (var i = 0; i < pts.length; i++) {
+            var p = pts[i];
+            var tw2 = 0.5 + 0.5 * Math.sin(ms * 0.0022 * p.sp + p.ph);
+            var a = zs.sparkle * (0.12 + 0.75 * tw2 * tw2);
+            if (a < 0.02) continue;
+            var px = p.x * W + zs.driftX * 0.6, py = p.y * H + zs.driftY * 0.6;
+            var r = p.r * (0.7 + tw2 * 0.7) * Math.max(0.7, W / 700);
+            g.globalAlpha = a;
+            g.fillStyle = "#fff3d6";
+            g.beginPath(); g.arc(px, py, r, 0, 6.283); g.fill();
+            g.globalAlpha = a * 0.55;
+            g.fillRect(px - r * 3.2, py - 0.6, r * 6.4, 1.2);
+            g.fillRect(px - 0.6, py - r * 3.2, 1.2, r * 6.4);
+          }
+          g.restore();
         }
         g.globalAlpha = 1;
       }
+
+      /* ----- pastel poster bitmap (the tapestry under the overlay) --
+         Derived from the black-and-white line mask by a per-row pastel
+         lookup table: every text row takes a pastel hue, lightness
+         keeps the portrait tone. Built once per detail level behind
+         the loading gate, so the reveal never waits for it. */
+      var pastelCache = null; /* {detail, ce, canvas} */
+      var pastelPromise = null;
+      var pastelLUTs = null;
+      function buildPastelLUTs() {
+        if (pastelLUTs) return pastelLUTs;
+        pastelLUTs = PASTEL_HUES.map(function (hue) {
+          var lut = new Uint8ClampedArray(256 * 3);
+          for (var g = 0; g < 256; g++) {
+            var mc = clamp01((g / 255 - 0.09) / 0.91);
+            var rgb = hslToRgb(hue, 0.58 - mc * 0.26, clamp01(0.17 + mc * 0.68));
+            lut[g * 3] = rgb[0]; lut[g * 3 + 1] = rgb[1]; lut[g * 3 + 2] = rgb[2];
+          }
+          return lut;
+        });
+        return pastelLUTs;
+      }
+      function ensurePastel() {
+        var detail = state.detail;
+        var ce = cellsCache[detail];
+        if (pastelCache && pastelCache.detail === detail && ce && pastelCache.ce === ce) {
+          return Promise.resolve(pastelCache.canvas);
+        }
+        if (pastelPromise) return pastelPromise;
+        var gen = generation, imgId = state.imgId;
+        pastelPromise = ensureMask(detail, "mono", function () {
+          return gen === generation && imgId === state.imgId;
+        }).then(function (mask) {
+          var entry = currentEntry;
+          var H = entry && entry.detail === detail ? entry.H : null;
+          var scale = mask.scale;
+          var ceNow = cellsCache[detail];
+          var fullH = H || (ceNow.geom.imgH + (state.name ? 132 : 0));
+          var tmp = document.createElement("canvas");
+          tmp.width = mask.canvas.width;
+          tmp.height = mask.canvas.height;
+          var tctx = tmp.getContext("2d");
+          tctx.drawImage(mask.canvas, 0, 0);
+          var imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
+          var data = imgData.data, w = tmp.width;
+          var luts = buildPastelLUTs();
+          var rowH = Math.max(1, (ceNow ? ceNow.geom.cellH : state.cellH) * scale);
+          return runSliced(tmp.height, 110, function (y0, y1) {
+            for (var y = y0; y < y1; y++) {
+              var lut = luts[rowHueIdx(Math.floor(y / rowH))];
+              var i = y * w * 4, end = i + w * 4;
+              for (; i < end; i += 4) {
+                if (!data[i + 3]) continue;
+                var g3 = data[i] * 3;
+                data[i] = lut[g3]; data[i + 1] = lut[g3 + 1]; data[i + 2] = lut[g3 + 2];
+              }
+            }
+          }, null, function () { return gen === generation && imgId === state.imgId; }, 9, 0)
+          .then(function (ok) {
+            pastelPromise = null;
+            if (!ok) return null;
+            tctx.putImageData(imgData, 0, 0);
+            var out = document.createElement("canvas");
+            out.width = tmp.width;
+            out.height = Math.max(tmp.height, Math.round(fullH * scale));
+            var octx = out.getContext("2d");
+            octx.fillStyle = "#050505";
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.drawImage(tmp, 0, 0);
+            pastelCache = { detail: detail, ce: ceNow, canvas: out };
+            return out;
+          });
+        }).catch(function () { pastelPromise = null; return null; });
+        return pastelPromise;
+      }
+
       function centreCell() {
         if (!state.cells.length) return { phrase: "I love you", lang: "English", x: state.fullW / 2, y: state.fullH * 0.42 };
         var row = Math.floor(state.rows * 0.42), col = Math.floor(state.cols / 2);
@@ -1944,9 +2058,8 @@
         }
         if (!keepConcealed) {
           canvas.classList.remove("concealed");
-          hideLines();
-          $("heroLine").classList.remove("on");
-          $("heroLine").style.opacity = "0";
+          endRevealVisuals();
+          hideSpotlight(true);
           $("progressPill").classList.remove("on");
           applyView();
         }
@@ -2021,9 +2134,7 @@
         if (wasAnimating) {
           /* switching mid-reveal: settle straight onto the portrait */
           canvas.classList.remove("concealed");
-          hideLines();
-          $("heroLine").classList.remove("on");
-          $("heroLine").style.opacity = "0";
+          endRevealVisuals();
           $("progressPill").classList.remove("on");
           applyView();
         }
@@ -2089,6 +2200,7 @@
           } : null
         };
         previewCache = {}; previewOrder = []; /* old-name variants are stale */
+        pastelCache = null; spotSourceKey = ""; spotSourceCanvas = null;
         storePreview(entry);
         if (fullKey === base.key && artFullOwner === base.key && !base.approx) {
           var tmp = document.createElement("canvas");
@@ -2189,18 +2301,20 @@
       }
       function clearVariantCaches() {
         cellsCache = {}; previewCache = {}; previewOrder = []; buildingKeys = {};
+        pastelCache = null; pastelPromise = null;
+        spotSourceKey = ""; spotSourceCanvas = null;
         currentKey = ""; currentEntry = null; fullKey = ""; artFullOwner = "";
         fullPromise = null; fullUrgent = false;
         ++switchToken; ++fullToken; ++queueToken; ++generation;
       }
 
-      /* ---------- loading gate + single-line reveal ----------
+      /* ---------- loading gate + zoom-out reveal ----------
          While anything loads or re-renders, the image is shown
          NOWHERE: the art frame, the original photo and the compare
          overlay are all concealed behind the gate. Only when the
          progress reaches exactly 100% does the portrait appear —
-         with the animation: one big line first, shrinking into its
-         place as the remaining lines arrive from all four sides. */
+         with the animation: extreme close-up on giant pastel lines,
+         one continuous zoom-out resolving into the portrait. */
       var stageVisible = true;
       var revealRaf = 0, revealElapsed = 0, revealLastTs = 0, revealDone = null, revealToken = 0;
       var pipelineToken = 0;
@@ -2227,9 +2341,7 @@
         cancelReveal(true);
         hideTip(true);
         canvas.classList.add("concealed");
-        hideLines();
-        $("heroLine").classList.remove("on");
-        $("heroLine").style.opacity = "0";
+        endRevealVisuals();
         /* Every rendering of the photo leaves the page right now, in
            this same frame: the Original panel and the compare overlay
            lose their image sources entirely (not just a fade or a
@@ -2290,7 +2402,7 @@
 
       /* Loading a NEW image (demo or upload) is the only gated flow:
          honest stage progress to exactly 100%, image shown nowhere
-         before that, then the single-line reveal animation. */
+         before that, then the zoom-out reveal animation. */
       function runPipeline(loadFn) {
         var token = ++pipelineToken;
         clearVariantCaches();
@@ -2343,12 +2455,18 @@
             if (!alive() || !entry) return;
             drawNameBandTo(fctx, artFull.width, entry.geom.imgH, 1, entry.name, entry.style, entry.bg);
             fullKey = entry.key;
-            /* The original photo is deliberately NOT put into the page
-               here: it stays parked in pendingOrigSrc until hideGate(),
-               after the gate has reached exactly 100%. */
-            setGate(98, "Almost ready…");
-            var minGate = 1150 - (performance.now() - gateStart);
-            return wait(Math.max(120, minGate));
+            setGate(97, "Mixing the pastel colours…");
+            /* pastel poster built behind the gate too, so the zoom
+               reveal starts the instant loading reaches 100% */
+            return ensurePastel().then(function () {
+              if (!alive()) return;
+              /* The original photo is deliberately NOT put into the page
+                 here: it stays parked in pendingOrigSrc until hideGate(),
+                 after the gate has reached exactly 100%. */
+              setGate(98, "Almost ready…");
+              var minGate = 1150 - (performance.now() - gateStart);
+              return wait(Math.max(120, minGate));
+            });
           })
           .then(function () {
             if (!alive()) return;
@@ -2378,9 +2496,7 @@
       function showFinal() {
         cancelReveal(true);
         canvas.classList.remove("concealed");
-        hideLines();
-        $("heroLine").classList.remove("on");
-        $("heroLine").style.opacity = "0";
+        endRevealVisuals();
         $("progressPill").classList.remove("on");
         applyView();
       }
@@ -2393,112 +2509,127 @@
         if (revealDone) { var d = revealDone; revealDone = null; d(false); }
       }
 
-      /* Prepare the line canvas for the reveal. Lines are sliced from
-         the preview (1120px wide, well over display size); the canvas
-         itself is display-sized (x device pixel ratio, capped at the
-         preview) so painting hundreds of thin lines stays at 60fps
-         even on a phone. */
-      var linesPainter = null, linesCtx = null;
-      var revealFrameW = 0, revealFrameH = 0, heroCell = null;
-      function hideLines() {
-        var c = $("linesCanvas");
-        if (c) c.classList.remove("on");
-        linesPainter = null;
+      /* Screen reveal layers: the pastel poster bitmap and the final
+         portrait both ride one camera transform (scale about the
+         focal line); the crisp text overlay is drawn in screen space
+         on top while the camera is close. */
+      var linesCtx = null;
+      var revealFrameW = 0, revealFrameH = 0;
+      function endRevealVisuals() {
+        var pc = $("pastelCanvas"), lc = $("linesCanvas"), vg = $("vignette");
+        if (pc) {
+          pc.classList.remove("on");
+          pc.style.transform = "";
+          pc.style.opacity = "";
+          pc.style.filter = "";
+        }
+        if (lc) lc.classList.remove("on");
+        if (vg) { vg.classList.remove("on"); vg.style.opacity = "0"; }
+        var zoomEl = $("artZoom");
+        if (zoomEl) { zoomEl.style.transform = ""; zoomEl.classList.remove("animating"); }
+        canvas.style.visibility = "";
       }
-      function buildLines() {
-        var src = currentEntry ? currentEntry.preview : artFull;
+      function hideLines() { endRevealVisuals(); }
+      function buildRevealLayers() {
         var inner = $("artInner");
         revealFrameW = inner.clientWidth || 600;
         revealFrameH = inner.clientHeight || 750;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         var c = $("linesCanvas");
-        c.width = Math.max(320, Math.min(src.width, Math.round(revealFrameW * dpr)));
-        c.height = Math.max(1, Math.round(c.width * src.height / src.width));
+        c.width = Math.max(320, Math.round(revealFrameW * dpr));
+        c.height = Math.max(1, Math.round(c.width * revealFrameH / revealFrameW));
         linesCtx = c.getContext("2d");
-        linesPainter = createStripPainter();
-      }
-      function paintReveal(ms) {
-        /* the one big line: alone first, then shrinking toward its
-           true place in the portrait */
-        var hero = heroStateAt(ms);
-        var heroEl = $("heroLine");
-        var cell = heroCell || centreCell();
-        var dx = (cell.x / state.fullW - 0.5) * revealFrameW * hero.shrinkF;
-        var dy = (cell.y / state.fullH - 0.5) * revealFrameH * hero.shrinkF;
-        heroEl.style.opacity = hero.opacity.toFixed(3);
-        heroEl.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) +
-          "px) scale(" + hero.scale.toFixed(4) + ")";
-        $("heroLang").style.opacity = hero.langOpacity.toFixed(3);
-        /* every other line sliding in from around, one by one, and
-           joining into the portrait row by row */
-        var c = $("linesCanvas");
-        if (linesPainter && linesCtx) {
-          linesCtx.globalAlpha = 1;
-          linesCtx.fillStyle = bgColor();
-          linesCtx.fillRect(0, 0, c.width, c.height);
-          paintStrips(linesPainter, linesCtx,
-            currentEntry ? currentEntry.preview : artFull,
-            c.width, c.height, ms);
+        var pc = $("pastelCanvas");
+        if (pastelCache && pastelCache.canvas) {
+          if (pc.width !== pastelCache.canvas.width || pc.height !== pastelCache.canvas.height) {
+            pc.width = pastelCache.canvas.width;
+            pc.height = pastelCache.canvas.height;
+          }
+          pc.getContext("2d").drawImage(pastelCache.canvas, 0, 0);
         }
       }
-      /* Play the reveal. Resolves true when it finishes, false if a
-         newer render interrupted it. The main canvas stays concealed
-         until the lines have joined exactly into place. */
+      function paintReveal(ms) {
+        var zs = zoomStateAt(ms);
+        var focal = focalFrac();
+        var origin = (focal.x * 100).toFixed(2) + "% " + (focal.y * 100).toFixed(2) + "%";
+        var transform = "translate(" + zs.driftX.toFixed(1) + "px," + zs.driftY.toFixed(1) +
+          "px) scale(" + zs.S.toFixed(4) + ")";
+        var zoomEl = $("artZoom");
+        zoomEl.style.transformOrigin = origin;
+        zoomEl.style.transform = transform;
+        var pc = $("pastelCanvas");
+        pc.style.transformOrigin = origin;
+        pc.style.transform = transform;
+        pc.style.opacity = (1 - zs.finalFade).toFixed(3);
+        pc.style.filter = zs.desat > 0.01 ? "saturate(" + (1 - zs.desat).toFixed(3) + ")" : "";
+        var vg = $("vignette");
+        vg.style.opacity = zs.vignette.toFixed(3);
+        canvas.style.visibility = zs.finalFade > 0.01 ? "visible" : "hidden";
+        var c = $("linesCanvas");
+        if (linesCtx) {
+          linesCtx.clearRect(0, 0, c.width, c.height);
+          paintZoomOverlay(linesCtx, c.width, c.height, ms, zs);
+        }
+        var phase = ms < ZOOM_HOLD_MS ? "One glowing line…"
+          : zs.S > 9 ? "Pulling back through the words…"
+          : zs.S > 2.2 ? "Thousands of lines of love…"
+          : "Your portrait appears…";
+        var pt = $("progressText");
+        if (pt.textContent !== phase) pt.textContent = phase;
+      }
+      /* Play the zoom-out reveal. Resolves true when it finishes,
+         false if a newer render interrupted it. The final portrait
+         rides beneath the pastel poster and is uncovered as colour
+         drains and the poster crossfades into it. */
       function playReveal() {
         cancelReveal(true);
         hideTip(true);
+        hideSpotlight(true);
         if (reduced || !state.cells.length) { showFinal(); return Promise.resolve(true); }
-        heroCell = centreCell();
-        var phraseEl = $("heroPhrase");
-        phraseEl.textContent = heroCell.phrase;
-        $("heroLang").textContent = heroCell.lang;
-        var len = heroCell.phrase.length;
-        phraseEl.style.fontSize = len <= 12 ? "clamp(2.6rem, 11vw, 4.6rem)"
-          : len <= 22 ? "clamp(2rem, 8.5vw, 3.4rem)"
-          : "clamp(1.5rem, 6.5vw, 2.5rem)";
-        buildLines();
-        canvas.classList.add("concealed");
-        $("linesCanvas").classList.add("on");
-        $("heroLine").classList.add("on");
-        state.animating = true;
-        var pill = $("progressPill"), pct = $("progressPct");
-        $("progressText").textContent = "One line… then lines from every side";
-        pill.classList.add("on");
-        revealElapsed = 0;
-        revealLastTs = performance.now();
-        paintReveal(0);
-        var myToken = ++revealToken;
-        return new Promise(function (resolve) {
-          revealDone = resolve;
-          function tick(now) {
-            if (myToken !== revealToken) return;
-            var dt = now - revealLastTs;
-            revealLastTs = now;
-            if (!document.hidden && stageVisible) {
-              revealElapsed += Math.max(0, Math.min(dt, 100));
-            }
-            paintReveal(Math.max(0, revealElapsed));
-            pct.textContent = Math.max(0, Math.min(100, Math.round(revealElapsed / REVEAL_MS * 100))) + "%";
-            if (revealElapsed < REVEAL_MS) {
-              revealRaf = requestAnimationFrame(tick);
-            } else {
-              revealRaf = 0;
-              state.animating = false;
-              /* lines now match the portrait exactly: uncover it */
-              paintDisplayCanvas();
-              canvas.classList.remove("concealed");
-              setTimeout(function () {
-                hideLines();
-                $("heroLine").classList.remove("on");
-                $("heroLine").style.opacity = "0";
+        return ensurePastel().then(function () {
+          if (state.loading) return false;
+          buildRevealLayers();
+          paintDisplayCanvas();
+          canvas.classList.remove("concealed");
+          $("pastelCanvas").classList.add("on");
+          $("linesCanvas").classList.add("on");
+          $("vignette").classList.add("on");
+          $("artZoom").classList.add("animating");
+          state.animating = true;
+          applyView();
+          var pill = $("progressPill"), pct = $("progressPct");
+          pill.classList.add("on");
+          revealElapsed = 0;
+          revealLastTs = performance.now();
+          paintReveal(0);
+          var myToken = ++revealToken;
+          return new Promise(function (resolve) {
+            revealDone = resolve;
+            function tick(now) {
+              if (myToken !== revealToken) return;
+              var dt = now - revealLastTs;
+              revealLastTs = now;
+              if (!document.hidden && stageVisible) {
+                revealElapsed += Math.max(0, Math.min(dt, 100));
+              }
+              paintReveal(Math.max(0, revealElapsed));
+              pct.textContent = Math.max(0, Math.min(100, Math.round(revealElapsed / REVEAL_MS * 100))) + "%";
+              if (revealElapsed < REVEAL_MS) {
+                revealRaf = requestAnimationFrame(tick);
+              } else {
+                revealRaf = 0;
+                state.animating = false;
+                paintDisplayCanvas();
+                canvas.classList.remove("concealed");
+                endRevealVisuals();
                 pill.classList.remove("on");
                 applyView();
-              }, 160);
-              var d = revealDone; revealDone = null;
-              if (d) d(true);
+                var d = revealDone; revealDone = null;
+                if (d) d(true);
+              }
             }
-          }
-          revealRaf = requestAnimationFrame(tick);
+            revealRaf = requestAnimationFrame(tick);
+          });
         });
       }
       if ("IntersectionObserver" in window) {
@@ -2515,6 +2646,137 @@
         if (inView) { cb(); return; }
         stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         if (reduced) cb(); else setTimeout(cb, 560);
+      }
+
+      /* ---------- colour spotlight over the settled portrait -------
+         Moving the mouse or finger lights a soft circular spot, about
+         a quarter of the frame wide, where colour and a warm shine
+         return while the rest stays monochrome — smoothly following
+         with a gentle lag. Visual only: the line-language tooltip
+         keeps working exactly as before, beside the cursor. */
+      var spot = { x: 0.5, y: 0.42, tx: 0.5, ty: 0.42, alpha: 0, target: 0, raf: 0, last: 0, touring: false };
+      var spotSourceKey = "", spotSourceCanvas = null, spotBuilding = false;
+      function getSpotSource() {
+        var key = variantKey("color", state.bg, state.detail, state.name);
+        if (spotSourceKey === key && spotSourceCanvas) return spotSourceCanvas;
+        var cached = previewCache[key];
+        if (cached && !cached.approx) {
+          spotSourceKey = key; spotSourceCanvas = cached.preview;
+          return spotSourceCanvas;
+        }
+        var ce = cellsCache[state.detail];
+        if (ce && ce.masks.color) {
+          /* compose colour lines over the background right away */
+          var entry = currentEntry;
+          var tmp = document.createElement("canvas");
+          tmp.width = ce.masks.color.canvas.width;
+          tmp.height = entry ? Math.round(entry.H * ce.masks.color.scale) : ce.masks.color.canvas.height;
+          var tctx = tmp.getContext("2d");
+          tctx.fillStyle = bgColor("color", state.bg);
+          tctx.fillRect(0, 0, tmp.width, tmp.height);
+          tctx.drawImage(ce.masks.color.canvas, 0, 0);
+          if (entry) drawNameBandTo(tctx, tmp.width, entry.geom.imgH, ce.masks.color.scale, state.name, "color", state.bg);
+          spotSourceKey = key; spotSourceCanvas = tmp;
+          return tmp;
+        }
+        if (!spotBuilding && !state.loading) {
+          spotBuilding = true;
+          ensurePreview("color", state.bg, state.detail, state.name, function () { return true; })
+            .then(function () { spotBuilding = false; spotSourceKey = ""; })
+            .catch(function () { spotBuilding = false; });
+        }
+        return null;
+      }
+      function drawSpotlight() {
+        var c = $("spotCanvas");
+        var inner = $("artInner");
+        var w = inner.clientWidth, h = inner.clientHeight;
+        if (!w || !h) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+        if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+        var g = c.getContext("2d");
+        g.clearRect(0, 0, cw, ch);
+        if (spot.alpha < 0.01 || !isFinite(spot.x) || !isFinite(spot.y)) return;
+        var src = getSpotSource();
+        var cx = spot.x * cw, cy = spot.y * ch;
+        var radius = cw * 0.14; /* spot about a quarter of the frame wide, soft edge */
+        g.save();
+        g.globalAlpha = spot.alpha;
+        g.beginPath(); g.arc(cx, cy, radius, 0, 6.283); g.clip();
+        if (src) {
+          g.drawImage(src, 0, 0, cw, ch);
+        } else if (currentEntry) {
+          /* colour still preparing: warm tint over the portrait */
+          g.drawImage(currentEntry.preview, 0, 0, cw, ch);
+          g.globalCompositeOperation = "color";
+          g.fillStyle = "#e8a06a";
+          g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+          g.globalCompositeOperation = "source-over";
+        }
+        /* golden shine lifting the words inside the spot */
+        var shine = g.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        shine.addColorStop(0, "rgba(255,214,150,0.30)");
+        shine.addColorStop(0.55, "rgba(255,170,120,0.12)");
+        shine.addColorStop(1, "rgba(255,170,120,0)");
+        g.fillStyle = shine;
+        g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        g.restore();
+        /* feather the edge so colour melts back into monochrome */
+        g.save();
+        g.globalCompositeOperation = "destination-in";
+        var feather = g.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius);
+        feather.addColorStop(0, "rgba(0,0,0,1)");
+        feather.addColorStop(0.72, "rgba(0,0,0,0.92)");
+        feather.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = feather;
+        g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        g.restore();
+        g.globalAlpha = 1;
+      }
+      function spotTick(now) {
+        spot.raf = 0;
+        /* rAF timestamps can precede the performance.now() that kicked
+           the loop, so clamp dt hard — a negative dt would explode
+           the lerp factor and poison the spot position with NaN */
+        var dt = Math.max(0, Math.min(50, now - (spot.last || now)));
+        spot.last = now;
+        var k = reduced ? 1 : 1 - Math.pow(0.0018, dt / 1000); /* silky follow */
+        spot.x += (spot.tx - spot.x) * k;
+        spot.y += (spot.ty - spot.y) * k;
+        spot.alpha += (spot.target - spot.alpha) * (reduced ? 1 : 1 - Math.pow(0.0004, dt / 1000));
+        drawSpotlight();
+        if (Math.abs(spot.tx - spot.x) > 0.0004 || Math.abs(spot.ty - spot.y) > 0.0004 ||
+            Math.abs(spot.target - spot.alpha) > 0.01) {
+          spot.raf = requestAnimationFrame(spotTick);
+        } else if (spot.target === 0) {
+          spot.alpha = 0;
+          drawSpotlight();
+        }
+      }
+      function kickSpot() {
+        if (!spot.raf) { spot.last = performance.now(); spot.raf = requestAnimationFrame(spotTick); }
+      }
+      function moveSpotlight(clientX, clientY) {
+        if (state.view !== "art" || state.animating || state.loading || spot.touring) return;
+        var rect = $("artInner").getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var fx = (clientX - rect.left) / rect.width;
+        var fy = (clientY - rect.top) / rect.height;
+        if (fx < 0 || fx > 1 || fy < 0 || fy > 1) { spot.target = 0; kickSpot(); return; }
+        if (spot.alpha < 0.02 && spot.target === 0) { spot.x = fx; spot.y = fy; }
+        spot.tx = fx; spot.ty = fy; spot.target = 1;
+        kickSpot();
+      }
+      function hideSpotlight(immediate) {
+        spot.target = 0;
+        if (immediate) {
+          spot.alpha = 0;
+          if (spot.raf) cancelAnimationFrame(spot.raf);
+          spot.raf = 0;
+          var c = $("spotCanvas");
+          if (c && c.width) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        } else kickSpot();
       }
 
       /* ---------- hover / tap a line to see its language ---------- */
@@ -2574,6 +2836,7 @@
       }
       $("artInner").addEventListener("pointermove", function (e) {
         lastPointerType = e.pointerType || "mouse";
+        moveSpotlight(e.clientX, e.clientY);
         if (e.pointerType === "touch") return;
         if (tipState.pinned && tipState.pinnedByTouch) return;
         tipState.pending = { x: e.clientX, y: e.clientY };
@@ -2592,9 +2855,14 @@
       });
       $("artInner").addEventListener("pointerdown", function (e) {
         lastPointerType = e.pointerType || "mouse";
+        moveSpotlight(e.clientX, e.clientY);
       });
       $("artInner").addEventListener("pointerleave", function () {
+        hideSpotlight(false);
         if (!tipState.pinnedByTouch) hideTip(true);
+      });
+      $("artInner").addEventListener("pointercancel", function () {
+        hideSpotlight(false);
       });
       $("artInner").addEventListener("click", function (e) {
         if (state.view !== "art") return;
@@ -2674,6 +2942,7 @@
           div.style.display = "none"; range.classList.remove("on");
           return;
         }
+        if (state.view !== "art") hideSpotlight(true);
         if (state.view === "art") {
           ov.style.clipPath = "inset(0 100% 0 0)";
           div.style.display = "none"; range.classList.remove("on");
@@ -2869,48 +3138,119 @@
         $("videoBtnLabel").textContent =
           "Download Video (" + videoExtFor(initialFormats[0]).toUpperCase() + ")";
       }
-      var videoPainter = null;
-      function drawVideoFrame(vctx, W, H, ms) {
-        /* the identical reveal the screen plays: one big line first,
-           shrinking into its place while every other line slides in
-           from around, one by one — same timing, same layout */
-        vctx.fillStyle = bgColor();
-        vctx.fillRect(0, 0, W, H);
-        if (ms >= REVEAL_MS) {
-          vctx.drawImage(artFull, 0, 0, W, H);
-        } else {
-          if (!videoPainter) videoPainter = createStripPainter();
-          paintStrips(videoPainter, vctx, artFull, W, H, ms);
-        }
-        var hero = heroStateAt(ms);
-        if (hero.opacity > 0.01 && ms < REVEAL_MS) {
-          var cell = centreCell();
-          var len = cell.phrase.length;
-          var base = len <= 12 ? W * 0.105 : len <= 22 ? W * 0.078 : W * 0.058;
-          var hx = W / 2 + (cell.x / state.fullW - 0.5) * W * hero.shrinkF;
-          var hy = H / 2 + (cell.y / state.fullH - 0.5) * H * hero.shrinkF;
-          vctx.save();
-          vctx.globalAlpha = hero.opacity;
-          vctx.translate(hx, hy);
-          vctx.scale(hero.scale, hero.scale);
-          vctx.textAlign = "center";
-          vctx.textBaseline = "middle";
-          var grad = vctx.createLinearGradient(-W * 0.35, 0, W * 0.35, 0);
-          grad.addColorStop(0, "#ff8fab");
-          grad.addColorStop(0.55, "#ff5c85");
-          grad.addColorStop(1, "#e9c46a");
-          vctx.fillStyle = grad;
-          vctx.font = "italic 800 " + Math.round(base) + "px 'Playfair Display','Hind Siliguri',serif";
-          vctx.fillText(cell.phrase, 0, -base * 0.35, W * 0.92);
-          if (hero.langOpacity > 0.01) {
-            vctx.globalAlpha = hero.opacity * hero.langOpacity;
-            vctx.fillStyle = "#f2d492";
-            vctx.font = "800 " + Math.max(13, Math.round(W * 0.02)) + "px " + FONT_STACK;
-            try { vctx.letterSpacing = "5px"; } catch (e) {}
-            vctx.fillText(cell.lang.toUpperCase(), 0, base * 0.55);
+      var videoSpotTmp = null;
+      /* Spotlight tour for the video: eyes, lips, hair, then rest at
+         the centre as it fades — fractions of the portrait frame. */
+      var SPOT_TOUR = [
+        [0.00, 0.38, 0.34], [0.28, 0.62, 0.34], [0.52, 0.50, 0.57],
+        [0.76, 0.50, 0.17], [1.00, 0.50, 0.42]
+      ];
+      function spotTourAt(f) {
+        f = clamp01(f);
+        for (var i = 1; i < SPOT_TOUR.length; i++) {
+          if (f <= SPOT_TOUR[i][0]) {
+            var a = SPOT_TOUR[i - 1], b = SPOT_TOUR[i];
+            var t = easeInOutCubic(clamp01((f - a[0]) / (b[0] - a[0])));
+            return { x: a[1] + (b[1] - a[1]) * t, y: a[2] + (b[2] - a[2]) * t };
           }
-          vctx.restore();
         }
+        return { x: 0.5, y: 0.42 };
+      }
+      function drawVideoSpot(vctx, W, H, fx, fy, alpha, camS, camCx, camCy) {
+        if (alpha < 0.01) return;
+        if (!videoSpotTmp) videoSpotTmp = document.createElement("canvas");
+        var tmp = videoSpotTmp;
+        if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; }
+        var g = tmp.getContext("2d");
+        g.clearRect(0, 0, W, H);
+        var cx = fx * W, cy = fy * H, radius = W * 0.14;
+        g.save();
+        g.beginPath(); g.arc(cx, cy, radius, 0, 6.283); g.clip();
+        var src = getSpotSource();
+        if (src) g.drawImage(src, 0, 0, W, H);
+        else g.drawImage(artFull, 0, 0, W, H);
+        var shine = g.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        shine.addColorStop(0, "rgba(255,214,150,0.30)");
+        shine.addColorStop(0.55, "rgba(255,170,120,0.12)");
+        shine.addColorStop(1, "rgba(255,170,120,0)");
+        g.fillStyle = shine;
+        g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        g.restore();
+        g.save();
+        g.globalCompositeOperation = "destination-in";
+        var feather = g.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius);
+        feather.addColorStop(0, "rgba(0,0,0,1)");
+        feather.addColorStop(0.72, "rgba(0,0,0,0.92)");
+        feather.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = feather;
+        g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        g.restore();
+        vctx.save();
+        vctx.globalAlpha = alpha;
+        vctx.translate(W / 2, H / 2);
+        vctx.scale(camS, camS);
+        vctx.translate(-camCx * W, -camCy * H);
+        vctx.drawImage(tmp, 0, 0);
+        vctx.restore();
+        vctx.globalAlpha = 1;
+      }
+      function drawVideoFrame(vctx, W, H, ms) {
+        /* the identical reveal the screen plays: extreme close-up on
+           giant pastel lines, one continuous accelerating zoom-out
+           through the tapestry, colour draining as the black-and-
+           white portrait resolves — then the spotlight tours the
+           face with a gentle camera pan/zoom following it */
+        vctx.fillStyle = "#050505";
+        vctx.fillRect(0, 0, W, H);
+        if (ms < REVEAL_MS) {
+          var zs = zoomStateAt(ms);
+          var focal = focalFrac();
+          function drawLayer(src, alpha, saturate) {
+            if (!src || alpha < 0.003) return;
+            vctx.save();
+            vctx.globalAlpha = alpha;
+            try { vctx.filter = saturate < 0.99 ? "saturate(" + saturate.toFixed(3) + ")" : "none"; } catch (e) {}
+            vctx.translate(W * focal.x + zs.driftX * W / 700, H * focal.y + zs.driftY * H / 900);
+            vctx.scale(zs.S, zs.S);
+            vctx.translate(-W * focal.x, -H * focal.y);
+            vctx.drawImage(src, 0, 0, W, H);
+            vctx.restore();
+          }
+          drawLayer(artFull, 1, 1);
+          if (pastelCache && pastelCache.canvas) {
+            drawLayer(pastelCache.canvas, 1 - zs.finalFade, 1 - zs.desat);
+          }
+          paintZoomOverlay(vctx, W, H, ms, zs);
+          /* soft vignette, strongest in the close-up */
+          var vg = vctx.createRadialGradient(W / 2, H * 0.44, Math.min(W, H) * 0.36, W / 2, H * 0.5, Math.max(W, H) * 0.78);
+          vg.addColorStop(0, "rgba(0,0,0,0)");
+          vg.addColorStop(1, "rgba(0,0,0," + (0.55 * zs.vignette).toFixed(3) + ")");
+          vctx.fillStyle = vg;
+          vctx.fillRect(0, 0, W, H);
+          return;
+        }
+        var tourMs = ms - REVEAL_MS;
+        var tourF = clamp01(tourMs / VIDEO_SPOT_MS);
+        var pos = spotTourAt(tourF);
+        var spotAlpha = smoothstep(0, 350, tourMs) * (1 - smoothstep(VIDEO_SPOT_MS - 250, VIDEO_SPOT_MS + VIDEO_HOLD_MS - 150, tourMs));
+        /* gentle camera: pushes in and pans after the spotlight,
+           then settles back to the full portrait for the hold */
+        var camEnv = Math.sin(Math.min(1, tourMs / (VIDEO_SPOT_MS + VIDEO_HOLD_MS)) * Math.PI);
+        var camS = 1 + 0.17 * camEnv;
+        var camCx = 0.5 + (pos.x - 0.5) * 0.55 * camEnv;
+        var camCy = 0.5 + (pos.y - 0.5) * 0.55 * camEnv;
+        vctx.save();
+        vctx.translate(W / 2, H / 2);
+        vctx.scale(camS, camS);
+        vctx.translate(-camCx * W, -camCy * H);
+        vctx.drawImage(artFull, 0, 0, W, H);
+        vctx.restore();
+        drawVideoSpot(vctx, W, H, pos.x, pos.y, spotAlpha, camS, camCx, camCy);
+        var vg2 = vctx.createRadialGradient(W / 2, H * 0.44, Math.min(W, H) * 0.42, W / 2, H * 0.5, Math.max(W, H) * 0.82);
+        vg2.addColorStop(0, "rgba(0,0,0,0)");
+        vg2.addColorStop(1, "rgba(0,0,0,0.34)");
+        vctx.fillStyle = vg2;
+        vctx.fillRect(0, 0, W, H);
       }
       function startRecording(formats, formatIndex) {
         var status = $("videoStatus");
@@ -2924,7 +3264,6 @@
         var vcanvas = document.createElement("canvas");
         vcanvas.width = vw; vcanvas.height = vh;
         var vctx = vcanvas.getContext("2d");
-        videoPainter = createStripPainter();
         drawVideoFrame(vctx, vw, vh, 0);
 
         var recorder;
@@ -2979,11 +3318,19 @@
         /* play the same reveal on screen while recording it */
         playReveal();
         recorder.start(200);
-        var total = REVEAL_MS + VIDEO_HOLD_MS;
+        var total = REVEAL_MS + VIDEO_SPOT_MS + VIDEO_HOLD_MS;
         var start = performance.now();
         (function frame(now) {
           var elapsed = now - start;
-          drawVideoFrame(vctx, vw, vh, Math.min(elapsed, REVEAL_MS));
+          drawVideoFrame(vctx, vw, vh, elapsed);
+          /* mirror the spotlight tour on screen while recording */
+          if (elapsed > REVEAL_MS) {
+            var tourPos = spotTourAt((elapsed - REVEAL_MS) / VIDEO_SPOT_MS);
+            spot.touring = true;
+            spot.tx = tourPos.x; spot.ty = tourPos.y;
+            spot.target = elapsed < REVEAL_MS + VIDEO_SPOT_MS ? 1 : 0;
+            kickSpot();
+          }
           var p = Math.min(100, Math.round(elapsed / total * 100));
           pct.textContent = p + "%";
           label.textContent = "Recording… " + p + "%";
@@ -2991,7 +3338,7 @@
           if (elapsed < total) {
             requestAnimationFrame(frame);
           } else {
-            drawVideoFrame(vctx, vw, vh, REVEAL_MS);
+            drawVideoFrame(vctx, vw, vh, total);
             setTimeout(function () {
               try { recorder.stop(); } catch (e) { finishRecording(ext, ""); }
             }, 160);
@@ -3000,6 +3347,8 @@
       }
       function finishRecording(ext, message) {
         state.recording = false;
+        spot.touring = false;
+        hideSpotlight(false);
         if (!state.animating && !state.loading) showFinal();
         $("videoBtn").disabled = false;
         $("downloadBtn").disabled = false;
@@ -3027,7 +3376,10 @@
         $("downloadBtn").disabled = true;
         $("replayBtn").disabled = true;
         if (fullKey !== currentKey) status.innerHTML = "Preparing your HD video…";
-        prepareFullForExport().then(function (ok) {
+        Promise.all([prepareFullForExport(), ensurePastel(),
+          ensurePreview("color", state.bg, state.detail, state.name, function () { return true; }).catch(function () { return null; })
+        ]).then(function (results) {
+          var ok = results[0];
           if (!ok) {
             finishRecording(videoExtFor(formats[0]),
               "<strong>The video could not be prepared.</strong> Please try again, or download the HD image instead.");
