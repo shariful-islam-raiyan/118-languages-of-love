@@ -48,7 +48,6 @@
           radial-gradient(820px 480px at 98% 0%, rgba(233, 196, 106, 0.10), transparent 55%),
           radial-gradient(900px 700px at 50% 112%, var(--bg-2), transparent 68%),
           var(--bg);
-        background-attachment: fixed;
         color: var(--ink);
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         overflow-x: hidden;
@@ -178,7 +177,7 @@
       @media (min-width: 920px) { .stage { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
       .card {
         background: var(--card); border: 1px solid var(--line); border-radius: 26px;
-        box-shadow: var(--shadow); padding: 18px; backdrop-filter: blur(8px);
+        box-shadow: var(--shadow); padding: 18px;
       }
       .card h3 { margin: 0 0 13px; font-size: 1.16rem; font-family: "Playfair Display", serif; display: flex; align-items: center; gap: 8px; }
       .card h3 svg { width: 19px; height: 19px; color: var(--rose); flex: none; }
@@ -193,11 +192,9 @@
       .art-scroll.zoomed { overflow: auto; max-height: 80vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
       .art-inner { position: relative; width: 100%; }
       .art-scroll.zoomed .art-inner { width: 280%; }
-      /* The reveal is one continuous camera zoom-out: ONLY the
-         transform (translate + scale) of this wrapper moves. The mosaic
-         itself is pre-rendered once onto the canvas and never redrawn
-         per frame, and the clip wrapper simply crops the tight opening
-         frame to the portrait's frame. */
+      /* The mosaic is pre-rendered once; the reveal animates only
+         transform + opacity of pre-sliced tiles (below), never a
+         per-frame redraw of thousands of text lines. */
       .art-clip { position: relative; overflow: hidden; }
       .art-zoom { transform-origin: 50% 42%; backface-visibility: hidden; }
       .art-zoom.animating { will-change: transform; }
@@ -255,12 +252,12 @@
         transition: width 0.35s ease;
       }
 
-      /* ---------- single opening line + arriving bands ---------- */
+      /* ---------- single opening line + tiles arriving from four sides ---------- */
       .hero-line {
         position: absolute; inset: 0; z-index: 9; pointer-events: none;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 10px; text-align: center; padding: 20px;
-        opacity: 0; visibility: hidden;
+        opacity: 0; visibility: hidden; will-change: transform, opacity;
       }
       .hero-line.on { visibility: visible; }
       .hero-line .hero-phrase {
@@ -273,9 +270,9 @@
         font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
         color: var(--gold-2);
       }
-      .bands { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; visibility: hidden; }
-      .bands.on { visibility: visible; }
-      .bands canvas { position: absolute; left: 0; width: 100%; display: block; opacity: 0; will-change: transform, opacity; }
+      .tiles { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; visibility: hidden; }
+      .tiles.on { visibility: visible; }
+      .tiles canvas { position: absolute; display: block; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; }
       #origOverlay {
         position: absolute; left: 0; top: 0; width: 100%; object-fit: fill;
         clip-path: inset(0 100% 0 0); pointer-events: none;
@@ -559,12 +556,13 @@
         <p class="sub">
           Upload a photo and watch it reappear in thousands of tiny
           <strong>“I love you”</strong> phrases from <strong><span class="lang-count">118</span> languages</strong> —
-          first a single line, big and alone, then slowly zooming out as thousands more lines arrive
-          from far away until the whole portrait is in frame.
+          first a single line, big and alone, then — as it slowly shrinks into its place —
+          thousands more lines fly in from above, below, the left and the right until the
+          whole portrait is complete.
         </p>
         <div class="steps">
           <span class="step"><b>1</b> Upload your photo</span>
-          <span class="step"><b>2</b> Watch it zoom out</span>
+          <span class="step"><b>2</b> Watch the lines arrive</span>
           <span class="step"><b>3</b> Download &amp; send it with love</span>
         </div>
       </header>
@@ -607,7 +605,7 @@
                 <img id="origOverlay" alt="Your original photo" />
                 <div class="divider" id="divider"></div>
                 <div class="highlight" id="highlight" aria-hidden="true"></div>
-                <div class="bands" id="bands" aria-hidden="true"></div>
+                <div class="tiles" id="tiles" aria-hidden="true"></div>
                 <div class="hero-line" id="heroLine" aria-hidden="true">
                   <span class="hero-phrase" id="heroPhrase">I love you</span>
                   <span class="hero-lang" id="heroLang">English</span>
@@ -636,7 +634,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
                   <span>Zoom</span>
                 </button>
-                <div class="progress-pill" id="progressPill"><span id="progressText">One line… then zooming out</span> <span class="pct" id="progressPct">0%</span></div>
+                <div class="progress-pill" id="progressPill"><span id="progressText">One line… then lines from every side</span> <span class="pct" id="progressPct">0%</span></div>
               </div>
             </div>
           </div>
@@ -699,7 +697,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
                 <span id="videoBtnLabel">Download Video</span>
               </button>
-              <p class="video-status" id="videoStatus" aria-live="polite">The video captures the full reveal — one big line first, then the zoom-out — with a moment at the end to admire the finished portrait.</p>
+              <p class="video-status" id="videoStatus" aria-live="polite">The video captures the full reveal — one big line first, shrinking into place as thousands more lines arrive from above, below, left and right — with a moment at the end to admire the finished portrait.</p>
               <div class="actions-row">
                 <button class="btn btn-ghost" id="replayBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/></svg>
@@ -889,75 +887,133 @@
         bg: "dark",               /* dark background by default */
         detail: "hd", name: "", nameTouched: false,
         view: "art", compare: 50,
-        cells: [], cols: 0, rows: 0, cellW: 0, cellH: 0, imgH: 0,
+        cells: [], cols: 0, rows: 0, cellW: 0, cellH: 0, imgH: 0, fullW: 800, fullH: 1000,
         animating: false, recording: false, loading: true, overlayKey: "",
         pendingOrigSrc: "", pendingOrigCap: "", pendingOverlaySrc: "", pendingIsDemo: true
       };
+      /* Detail levels. The DEFAULT (hd) is deliberately dense — about
+         67,000 lines at 3300px wide for a typical portrait, roughly
+         3.6x the old default — so eyes, glasses, hair and facial
+         structure stay clearly recognisable. Classic keeps the old
+         lighter look; Ultra pushes past 100,000 lines. Rendering is
+         done once behind the loading gate / in idle time and cached,
+         so the density never makes buttons feel slow. */
       var DETAILS = {
-        classic: { cols: 42, targetW: 2100, cellH: 13 },
-        hd:      { cols: 58, targetW: 2640, cellH: 11 },
-        ultra:   { cols: 74, targetW: 3300, cellH: 9.5 }
+        classic: { cols: 58,  targetW: 2640, cellH: 11 },
+        hd:      { cols: 116, targetW: 3300, cellH: 7.6 },
+        ultra:   { cols: 148, targetW: 3480, cellH: 6.6 }
       };
       var FONT_STACK = '"Manrope","Hind Siliguri","Noto Sans Bengali","Noto Sans",system-ui,sans-serif';
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       /* The reveal, shared frame-for-frame by the screen animation and
-         the video recorder:
-         Phase A (~0.85s) — ONE single line, big and alone in the centre.
-         Phase B (~4s) — a continuous zoom out while the rest of the
-         lines stream in from far away: the mosaic is sliced into
-         horizontal bands, the centre bands arrive first and the outer
-         bands later, each settling into its exact place, until the
-         full portrait stands in frame. Transform + opacity only. */
-      var REVEAL_MS = 4850, VIDEO_HOLD_MS = 1300;
-      var HERO_IN_MS = 550, HERO_HOLD_END = 1050, HERO_OUT_END = 1850;
-      var ZOOM_START_MS = 750, BAND_COUNT = 30;
+         the video recorder, exactly as asked:
+         Phase A (~0.8s) — ONE single line of the portrait, big and
+         alone in the centre.
+         Phase B (~4.2s) — that line gradually SHRINKS toward its true
+         size and place in the mosaic while the rest of the portrait
+         assembles around it: the pre-rendered mosaic is sliced into a
+         grid of tiles, and each tile flies in from its nearest side —
+         top tiles from above, bottom tiles from below, left tiles
+         from the left, right tiles from the right — near-centre tiles
+         first, edge tiles last, each easing into its exact place with
+         a soft settle until the image is complete. Transform +
+         opacity only, on pre-rendered tiles: 60fps, no redraws. */
+      var REVEAL_MS = 5050, VIDEO_HOLD_MS = 1300;
+      var HERO_IN_MS = 550, HERO_HOLD_END = 800, HERO_SHRINK_END = 3750;
       function easeInOutQuart(f) {
         return f < 0.5 ? 8 * f * f * f * f : 1 - Math.pow(-2 * f + 2, 4) / 2;
       }
+      function easeInOutCubic(f) {
+        return f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+      }
       function easeOutCubic(f) { return 1 - Math.pow(1 - f, 3); }
+      /* gentle overshoot so each tile settles softly into its slot */
+      function easeOutBack(f, s) {
+        var u = f - 1;
+        return 1 + (s + 1) * u * u * u + s * u * u;
+      }
       function heroStateAt(ms) {
-        var opacity, scale;
+        var opacity, scale, shrinkF = 0, langOpacity = 1;
         if (ms < HERO_IN_MS) {
           var f = easeOutCubic(clamp01(ms / HERO_IN_MS));
-          opacity = f; scale = 0.8 + 0.2 * f;
+          opacity = f; scale = 0.82 + 0.18 * f;
         } else if (ms < HERO_HOLD_END) {
-          opacity = 1; scale = 1 + 0.02 * ((ms - HERO_IN_MS) / (HERO_HOLD_END - HERO_IN_MS));
-        } else if (ms < HERO_OUT_END) {
-          var g = easeInOutQuart(clamp01((ms - HERO_HOLD_END) / (HERO_OUT_END - HERO_HOLD_END)));
-          opacity = 1 - g; scale = 1.02 - 0.55 * g; /* shrinks away as we zoom out */
-        } else { opacity = 0; scale = 0.47; }
-        return { opacity: opacity, scale: scale };
+          opacity = 1;
+          scale = 1 + 0.015 * ((ms - HERO_IN_MS) / (HERO_HOLD_END - HERO_IN_MS));
+        } else if (ms < HERO_SHRINK_END) {
+          /* the one line slowly becomes smaller, travelling to its
+             exact place in the portrait as the other lines arrive */
+          shrinkF = easeInOutCubic(clamp01((ms - HERO_HOLD_END) / (HERO_SHRINK_END - HERO_HOLD_END)));
+          scale = 1.015 + (0.05 - 1.015) * shrinkF;
+          opacity = shrinkF < 0.78 ? 1 : 1 - (shrinkF - 0.78) / 0.22;
+          langOpacity = clamp01(1 - shrinkF / 0.22);
+        } else { opacity = 0; scale = 0.05; shrinkF = 1; langOpacity = 0; }
+        return { opacity: opacity, scale: scale, shrinkF: shrinkF, langOpacity: langOpacity };
       }
-      function zoomScaleAt(ms) {
-        var f = clamp01((ms - ZOOM_START_MS) / (REVEAL_MS - ZOOM_START_MS));
-        return 2.15 + (1 - 2.15) * easeInOutQuart(f);
+      /* Tile layout in fractions of the portrait frame, so the screen
+         (preview slices) and the video (full-res slices) share it.
+         Each tile knows which side it arrives from, how far out it
+         starts, and when — near-centre first, edges last. */
+      var tileLayoutCache = null, tileLayoutKey = "";
+      function tileLayout() {
+        var key = state.fullW + "x" + state.fullH + ":" + state.imgH;
+        if (tileLayoutCache && tileLayoutKey === key) return tileLayoutCache;
+        var ratio = state.fullH / Math.max(1, state.fullW);
+        var tCols = Math.max(4, Math.min(10, Math.round(Math.sqrt(48 / ratio))));
+        var tRows = Math.max(3, Math.round(48 / tCols));
+        var fy = state.fullH ? (state.imgH * 0.42) / state.fullH : 0.42;
+        var rand = seeded(20261226);
+        var tiles = [];
+        for (var r = 0; r < tRows; r++) {
+          for (var c = 0; c < tCols; c++) {
+            var x0 = c / tCols, x1 = (c + 1) / tCols;
+            var y0 = r / tRows, y1 = (r + 1) / tRows;
+            var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+            var dx = (cx - 0.5) / 0.5;
+            var dy = (cy - fy) / Math.max(fy, 1 - fy);
+            var dist = Math.min(1, Math.sqrt(dx * dx + dy * dy) / Math.SQRT2);
+            /* arrive from the nearest side: upore / niche / dane / bame */
+            var ox = 0, oy = 0, mag = 0.88 + rand() * 0.28;
+            if (Math.abs(dx) > Math.abs(dy)) ox = (dx < 0 ? -1 : 1) * 0.46 * mag;
+            else oy = (dy < 0 ? -1 : 1) * 0.40 * mag;
+            var perp = (rand() - 0.5) * 0.05;
+            if (ox) oy = perp; else ox = perp;
+            tiles.push({
+              x0: x0, x1: x1, y0: y0, y1: y1, cx: cx, cy: cy,
+              ox: ox, oy: oy,
+              delay: 950 + dist * 1600 + rand() * 120,
+              dur: 1950 + rand() * 200
+            });
+          }
+        }
+        tileLayoutCache = tiles; tileLayoutKey = key;
+        return tiles;
       }
-      /* dist: 0 at the centre band, 1 at the outermost. sign: -1 above
-         centre, +1 below. offset is a fraction of the portrait height. */
-      function bandStateAt(ms, dist, sign) {
-        var start = 800 + dist * 1650;
-        var dur = 1750;
-        var f = clamp01((ms - start) / dur);
-        var e = easeOutCubic(f);
+      /* dx/dy are fractions of the frame width/height still to travel */
+      function tileStateAt(ms, t) {
+        var f = clamp01((ms - t.delay) / t.dur);
+        if (f <= 0) return { opacity: 0, dx: t.ox, dy: t.oy, scale: 1.1 };
+        var e = easeOutBack(f, 0.7);
         return {
-          opacity: f <= 0 ? 0 : Math.min(1, f * 1.6),
-          offset: sign * (0.05 + 0.30 * dist) * (1 - e),
-          scale: 1.28 - 0.28 * e
+          opacity: Math.min(1, easeOutCubic(clamp01(f / 0.3))),
+          dx: t.ox * (1 - e),
+          dy: t.oy * (1 - e),
+          scale: 1.1 - 0.1 * easeOutCubic(f)
         };
       }
       function centreCell() {
-        if (!state.cells.length) return { phrase: "I love you", lang: "English" };
+        if (!state.cells.length) return { phrase: "I love you", lang: "English", x: state.fullW / 2, y: state.fullH * 0.42 };
         var row = Math.floor(state.rows * 0.42), col = Math.floor(state.cols / 2);
         return state.cells[row * state.cols + col] || state.cells[0];
       }
 
       function effectiveDetail(detailName) {
+        /* No weak-device density cut: the high-detail default
+           (~66,816 lines for a typical portrait) is the look the
+           visitor asked for on every device. Speed comes from the
+           decoupled preview/mask architecture, not fewer lines. */
         var d = DETAILS[detailName || state.detail];
-        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
-                   (navigator.deviceMemory && navigator.deviceMemory <= 3);
-        var cols = d.cols, cellH = d.cellH;
-        if (weak) { cols = Math.round(cols * 0.82); cellH = cellH * 1.14; }
-        return { cols: cols, cellW: d.targetW / cols, cellH: cellH, targetW: d.targetW };
+        return { cols: d.cols, cellW: d.targetW / d.cols, cellH: d.cellH, targetW: d.targetW };
       }
 
       /* ---------- small helpers ---------- */
@@ -1001,30 +1057,36 @@
         }
         return "rgb(255,240,243)";
       }
-      /* localDelta = how different this cell is from its neighbours, so
-         fine detail (eyes, nose, lips) keeps its contrast. */
+      /* localDelta = how different this cell is from its neighbours.
+         It is amplified hard (unsharp masking) so fine structure —
+         eyes, glasses frames, hair strands, lips — keeps its contrast
+         instead of washing into the surrounding tone, and edge cells
+         are darkened further to draw the feature outlines. */
       function cellColor(r, g, b, edge, localDelta, style, bg) {
         style = style || state.style; bg = bg || state.bg;
         edge = edge || 0;
         var hsl = rgbToHsl(r, g, b), h = hsl[0], s = hsl[1];
-        var l = clamp01(hsl[2] + localDelta * 0.42);
-        var lum = clamp01((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 + localDelta * 0.42);
+        var lumRaw = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        var lum = clamp01(lumRaw + localDelta * 0.95);
+        var l = clamp01(hsl[2] + localDelta * 0.8);
         if (style === "rose") {
-          var t = bg === "light" ? lum * (1 - edge * 0.55) : Math.min(1, (0.12 + lum * 0.95) * (1 - edge * 0.4));
-          return roseColor(t);
+          var t = bg === "light" ? lum * (1 - edge * 0.65) : Math.min(1, (0.10 + lum * 1.0) * (1 - edge * 0.55));
+          return roseColor(Math.round(t * 72) / 72);
         }
         if (style === "mono") {
-          /* pure black & white, no colour tint. A contrast curve plus
-             extra local-detail lift keeps the face, hair and glasses
-             readable against mid-tone backgrounds, while shadows stay
-             just lifted enough on the dark background to read. */
-          var mc = clamp01(0.5 + (clamp01(l + localDelta * 0.3) - 0.42) * 1.6);
-          var ml = (bg === "light" ? mc * (0.66 + 0.34 * mc * mc)
-                                         : 0.16 + Math.pow(mc, 0.92) * 0.84) * (1 - edge * 0.55);
+          /* pure black & white, no colour tint. A steep contrast curve
+             with an S-curve blend separates face, hair, glasses and
+             background cleanly, while shadows stay just lifted enough
+             on the dark background to read. */
+          var base = clamp01(lumRaw + localDelta * 1.15);
+          var mc = clamp01(0.5 + (base - 0.45) * 1.8);
+          mc = mc * 0.55 + (mc * mc * (3 - 2 * mc)) * 0.45;
+          var ml = (bg === "light" ? mc * (0.60 + 0.40 * mc * mc)
+                                         : 0.09 + Math.pow(mc, 0.95) * 0.91) * (1 - edge * 0.65);
           return "hsl(0,0%," + Math.round(clamp01(ml) * 100) + "%)";
         }
-        s = Math.min(1, s * 1.27 + 0.03);
-        var nl = (bg === "light" ? l * (0.70 + 0.30 * l * l) : 0.16 + l * 0.84) * (1 - edge * 0.55);
+        s = Math.min(1, s * 1.3 + 0.04);
+        var nl = (bg === "light" ? l * (0.66 + 0.34 * l * l) : 0.14 + l * 0.86) * (1 - edge * 0.65);
         return "hsl(" + Math.round(h) + "," + Math.round(s * 100) + "%," + Math.round(clamp01(nl) * 100) + "%)";
       }
 
@@ -1044,7 +1106,8 @@
         for (var i = 1; i < reps; i++) text += sep + phrase;
         var totalW = w100 * reps + sepW * (reps - 1);
         var size = Math.min(cellH * 1.02, (cellW * 1.12) / totalW * 100);
-        var out = { text: text, size: Math.max(4.5, size) };
+        var finalSize = Math.max(4.5, Math.round(size * 4) / 4);
+        var out = { text: text, size: finalSize, tw: totalW * finalSize / 100 };
         textCache[key] = out;
         return out;
       }
@@ -1054,19 +1117,41 @@
          progress and yield to the browser between chunks: the image
          is never shown half-built. */
       var sampleCtx = null; /* {data, lumGrid, d, rows, rand, prev, sx, sy, cw, ch} */
-      function prepareSample(detailName, name) {
-        var img = state.img; if (!img) return false;
+      /* Geometry of a detail level for the current photo, without
+         sampling it — also used to label an instant approximation
+         with the exact line count/resolution it is refining into. */
+      function computeGeom(detailName) {
+        var img = state.img; if (!img) return null;
         var d = effectiveDetail(detailName);
         var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
-        if (!sw || !sh) return false;
+        if (!sw || !sh) return null;
         var aspect = sh / sw;
         var sx = 0, sy = 0, cw = sw, ch = sh;
         if (aspect > 1.9) { ch = Math.round(sw * 1.9); sy = Math.round((sh - ch) / 2); }
         if (aspect < 0.5) { cw = Math.round(sh / 0.5); sx = Math.round((sw - cw) / 2); }
         var W = d.targetW;
+        var rawH = W * (ch / cw);
+        if (W * rawH > 15500000) {
+          var capF = Math.sqrt(15500000 / (W * rawH));
+          W = Math.round(W * capF);
+          d.cellW = W / d.cols;
+          d.cellH = d.cellH * capF;
+        }
         var imgH = Math.round(W * (ch / cw));
         var rows = Math.max(10, Math.round(imgH / d.cellH));
         imgH = Math.round(rows * d.cellH);
+        return {
+          cols: d.cols, rows: rows, cellW: d.cellW, cellH: d.cellH,
+          imgH: imgH, W: W, sx: sx, sy: sy, cw: cw, ch: ch
+        };
+      }
+      function prepareSample(detailName, name) {
+        var img = state.img; if (!img) return false;
+        var geom = computeGeom(detailName);
+        if (!geom) return false;
+        var d = { cols: geom.cols, cellW: geom.cellW, cellH: geom.cellH };
+        var sx = geom.sx, sy = geom.sy, cw = geom.cw, ch = geom.ch;
+        var W = geom.W, imgH = geom.imgH, rows = geom.rows;
         var bandH = name ? 132 : 0;
 
         /* downscale in steps so sampled colours stay true */
@@ -1102,7 +1187,8 @@
         sampleCtx = {
           data: data, lumGrid: lumGrid, d: d, rows: rows, cells: [],
           rand: seeded(20261225), prev: -1,
-          sx: sx, sy: sy, cw: cw, ch: ch, W: W, imgH: imgH, bandH: bandH
+          sx: sx, sy: sy, cw: cw, ch: ch, W: W, imgH: imgH, bandH: bandH,
+          geom: geom, ctCache: []
         };
         return true;
       }
@@ -1132,8 +1218,13 @@
             var lum = sc.lumGrid[row * d.cols + col];
             var mean = neighbourhood(col, row);
             var diff = mean - lum;
-            var edge = diff > 0.03 ? Math.min(0.9, diff * 3.8) : 0;
-            var ct = cellText(LANGS[idx][1], d.cellW, d.cellH);
+            var grad = 0;
+            if (col > 0) grad = Math.max(grad, Math.abs(lum - sc.lumGrid[row * d.cols + col - 1]));
+            if (row > 0) grad = Math.max(grad, Math.abs(lum - sc.lumGrid[(row - 1) * d.cols + col]));
+            var edge = diff > 0.015
+              ? Math.min(0.95, (diff - 0.015) * 5.5 + Math.max(0, grad - 0.08) * 1.5)
+              : 0;
+            var ct = sc.ctCache[idx] || (sc.ctCache[idx] = cellText(LANGS[idx][1], d.cellW, d.cellH));
             /* per-phrase metadata powers the hover/tap language tooltip */
             sc.cells.push({
               x: col * d.cellW + d.cellW / 2,
@@ -1141,10 +1232,10 @@
               col: col, row: row,
               lang: LANGS[idx][0],
               phrase: LANGS[idx][1],
-              text: ct.text,
+              text: ct.text, tw: ct.tw,
               r: r, g: g, b: b, edge: edge, delta: lum - mean,
               size: ct.size,
-              weight: lum < 0.78 ? 700 : 600
+              weight: (edge > 0.35 || lum < 0.3) ? 800 : (lum < 0.72 ? 700 : 600)
             });
           }
         }
@@ -1184,18 +1275,6 @@
         ctx2.textAlign = "center";
         ctx2.textBaseline = "middle";
       }
-      /* draw cells [from, to) at the given scale — chunked/time-sliced
-         by callers so rendering never freezes the page */
-      function renderRange(ctx2, cells, from, to, scale, style, bg) {
-        var lastFont = "";
-        for (var i = from; i < to; i++) {
-          var c = cells[i];
-          var font = c.weight + " " + (c.size * scale).toFixed(1) + "px " + FONT_STACK;
-          if (font !== lastFont) { ctx2.font = font; lastFont = font; }
-          ctx2.fillStyle = cellColor(c.r, c.g, c.b, c.edge, c.delta, style, bg);
-          ctx2.fillText(c.text, c.x * scale, (c.y + c.size * 0.04) * scale);
-        }
-      }
       function drawNameBandTo(ctx2, W, imgH, scale, name, style, bg) {
         if (!name) return;
         var mono = style === "mono";
@@ -1215,48 +1294,78 @@
         try { ctx2.letterSpacing = "0px"; } catch (e) {}
       }
 
-      /* ---------- instant variants: cache + idle pre-render ----------
-         Button changes on an already-loaded photo must feel direct:
-         every style/background/detail combination is rendered once
-         (at preview resolution) into a cache, likely variants are
-         pre-rendered during idle time, and a click then swaps the
-         cached image in the same frame. Any unavoidable rendering is
-         time-sliced across frames so the page never freezes. The
-         full-HD mosaic is rendered in the background for downloads.
+      /* ---------- instant variants: preview masks + derivation ----------
+         Why buttons used to feel slow: every colour/background/detail
+         click re-rendered tens of thousands of text lines (66k+ at HD
+         detail) before anything on screen changed, and the idle
+         pre-renderer waited on requestIdleCallback, so variants were
+         rarely ready when tapped. The fix decouples the on-screen
+         preview from the full-resolution mosaic:
+
+         - The preview is screen-sized (1120px wide, ~1.7x display
+           width). The 3300px full-res mosaic is kept untouched for
+           zoom, PNG download and video, and is rendered in the
+           background at low priority (urgently only for an export).
+         - Per detail level, the line texture is rendered ONCE into
+           two transparent "masks": a black-and-white mask and a
+           colour mask. Every colour/background combination is then
+           derived from a mask by compositing or a fast per-pixel
+           lookup-table transform (~tens of ms), never by re-drawing
+           lines. All six combinations for the current detail, plus
+           the other detail levels, are prepared in the background
+           starting the moment the loading gate reaches 100% — during
+           the reveal animation — with plain time-sliced yields (no
+           idle-callback waits), so by the time a button is tapped
+           the variant is a cached same-frame swap.
+         - If a tap still lands before its mask is ready, an
+           approximation of the target variant is swapped in the same
+           frame (visible change immediately, no progress gate) and
+           the exact preview replaces it invisibly when ready.
+         - Line rendering itself is grouped by font+colour, so
+           fillStyle/font are set once per group instead of per line.
          The percentage gate is only for loading a NEW image. */
-      var cellsCache = {};      /* detail -> {cells, geom} */
+      var cellsCache = {};      /* detail -> {cells, geom, groups, masks} */
       var previewCache = {};    /* key -> entry */
       var previewOrder = [];
-      var buildingKeys = {};    /* key -> promise */
-      var currentKey = "", currentEntry = null, fullKey = "";
-      var switchToken = 0, fullToken = 0, idleToken = 0;
+      var buildingKeys = {};    /* preview key -> promise */
+      var currentKey = "", currentEntry = null, fullKey = "", artFullOwner = "";
+      var switchToken = 0, fullToken = 0, queueToken = 0, generation = 0;
+      var fullPromise = null, fullUrgent = false;
+      var PREVIEW_W = 1120;
+      var DETAIL_ORDER = { classic: 0, hd: 1, ultra: 2 };
 
       function variantKey(style, bg, detail, name) {
         return style + "|" + bg + "|" + detail + "|" + name;
       }
-      function yieldSlice() {
-        return new Promise(function (res) { setTimeout(res, 0); });
+      function previewScale(geom) { return Math.min(0.5, PREVIEW_W / geom.W); }
+      function yieldSlice(ms) {
+        return new Promise(function (res) { setTimeout(res, ms || 0); });
       }
-      /* run fn(from,to) over [0,total) in ~10ms slices, yielding to
-         the browser between slices so clicks/scrolls stay instant */
-      function runSliced(total, initialChunk, fn, onProgress, shouldContinue) {
+      /* Run fn(from,to) over [0,total) in short slices, yielding to
+         the browser between slices so clicks/scrolls/animation stay
+         instant. sliceMs/yieldMs may be functions, evaluated per
+         slice (lets an export upgrade a background render's pace). */
+      function runSliced(total, initialChunk, fn, onProgress, shouldContinue, sliceMs, yieldMs) {
         var i = 0, chunk = initialChunk;
         function step() {
           if (shouldContinue && !shouldContinue()) return Promise.resolve(false);
+          var budget = typeof sliceMs === "function" ? sliceMs() : (sliceMs || 8);
           var t0 = performance.now();
           var to = Math.min(total, i + chunk);
           fn(i, to);
           i = to;
           var dt = performance.now() - t0;
-          if (dt > 14 && chunk > 60) chunk = Math.max(60, Math.floor(chunk * 0.55));
-          else if (dt < 6) chunk = Math.floor(chunk * 1.6);
+          if (dt > budget && chunk > 40) chunk = Math.max(40, Math.floor(chunk * 0.55));
+          else if (dt < budget / 2) chunk = Math.floor(chunk * 1.6);
           if (onProgress) onProgress(total ? i / total : 1);
-          return i < total ? yieldSlice().then(step) : Promise.resolve(true);
+          if (i >= total) return Promise.resolve(true);
+          var y = typeof yieldMs === "function" ? yieldMs() : (yieldMs || 0);
+          return yieldSlice(y).then(step);
         }
         return step();
       }
       var cellsQueue = Promise.resolve();
-      function buildCellsForDetail(detail, onProgress) {
+      function buildCellsForDetail(detail, onProgress, shouldContinue) {
         if (cellsCache[detail]) {
           if (onProgress) onProgress(1);
           return Promise.resolve(cellsCache[detail]);
@@ -1265,33 +1374,53 @@
         var job = cellsQueue.then(function () {
           if (cellsCache[detail]) return cellsCache[detail];
           if (imgId !== state.imgId) throw new Error("stale");
-          return buildCellsNow(detail, onProgress);
+          return buildCellsNow(detail, onProgress, shouldContinue);
         });
         cellsQueue = job.catch(function () {});
         return job;
       }
-      function buildCellsNow(detail, onProgress) {
+      function buildCellsNow(detail, onProgress, shouldContinue) {
         if (!prepareSample(detail, "")) return Promise.reject(new Error("read"));
         var sc = sampleCtx;
-        return runSliced(sc.rows, 10, function (from, to) {
+        return runSliced(sc.rows, 12, function (from, to) {
           buildCellRows(from, to);
-        }, onProgress).then(function () {
+        }, onProgress, shouldContinue, 10, 0).then(function (ok) {
+          if (!ok) throw new Error("aborted");
           var entry = {
-            cells: sc.cells,
-            geom: {
-              cols: sc.d.cols, rows: sc.rows, cellW: sc.d.cellW, cellH: sc.d.cellH,
-              imgH: sc.imgH, W: sc.W, sx: sc.sx, sy: sc.sy, cw: sc.cw, ch: sc.ch
-            }
+            cells: sc.cells, geom: sc.geom,
+            groups: {}, groupPromises: {}, masks: {}, maskPromises: {}
           };
           cellsCache[detail] = entry;
           prepareOverlay(sc);
           return entry;
         });
       }
+      /* Retry wrapper: a background job aborted because a newer click
+         reprioritised the queue is simply started again by whoever
+         still wants it. */
+      function withRetry(startFn, shouldContinue) {
+        var attempt = 0;
+        function go() {
+          return startFn().catch(function (err) {
+            if (err && err.message === "aborted" && attempt < 4 &&
+                (!shouldContinue || shouldContinue())) {
+              attempt++;
+              return go();
+            }
+            throw err;
+          });
+        }
+        return go();
+      }
+      function ensureCells(detail, onProgress, shouldContinue) {
+        return withRetry(function () {
+          return buildCellsForDetail(detail, onProgress, shouldContinue);
+        }, shouldContinue);
+      }
       function storePreview(entry) {
         if (!previewCache[entry.key]) previewOrder.push(entry.key);
         previewCache[entry.key] = entry;
-        while (previewOrder.length > 9) {
+        while (previewOrder.length > 12) {
           var idx = -1;
           for (var i = 0; i < previewOrder.length; i++) {
             if (previewOrder[i] !== currentKey) { idx = i; break; }
@@ -1300,35 +1429,252 @@
           delete previewCache[previewOrder.splice(idx, 1)[0]];
         }
       }
-      function buildPreview(style, bg, detail, name, onProgress) {
+
+      /* ----- grouped line rendering (font+colour set once per group) ----- */
+      function ensureGroups(ce, style, bg, shouldContinue, onProgress) {
+        var key = style + "|" + bg;
+        if (ce.groups[key]) return Promise.resolve(ce.groups[key]);
+        return withRetry(function () {
+          if (ce.groups[key]) return Promise.resolve(ce.groups[key]);
+          if (ce.groupPromises[key]) return ce.groupPromises[key];
+          var map = new Map();
+          var cells = ce.cells;
+          var p = runSliced(cells.length, 3000, function (from, to) {
+            for (var i = from; i < to; i++) {
+              var c = cells[i];
+              var color = cellColor(c.r, c.g, c.b, c.edge, c.delta, style, bg);
+              if (style === "color") {
+                var m = color.match(/\d+/g);
+                color = "hsl(" + (Math.round(m[0] / 10) * 10) + "," +
+                  (Math.round(m[1] / 6) * 6) + "%," +
+                  (Math.round(m[2] / 4) * 4) + "%)";
+              }
+              var k = c.weight + "|" + c.size + "|" + color;
+              var arr = map.get(k);
+              if (!arr) { arr = []; map.set(k, arr); }
+              arr.push(i);
+            }
+          }, onProgress, shouldContinue, 12, 0).then(function (ok) {
+            delete ce.groupPromises[key];
+            if (!ok) throw new Error("aborted");
+            var indices = new Int32Array(cells.length);
+            var fontKeys = new Array(cells.length);
+            var colors = new Array(cells.length);
+            var pos = 0;
+            map.forEach(function (arr, k) {
+              var cut = k.lastIndexOf("|");
+              var fontKey = k.slice(0, cut), color = k.slice(cut + 1);
+              for (var j = 0; j < arr.length; j++) {
+                indices[pos] = arr[j];
+                fontKeys[pos] = fontKey;
+                colors[pos] = color;
+                pos++;
+              }
+            });
+            var data = { indices: indices, fontKeys: fontKeys, colors: colors };
+            ce.groups[key] = data;
+            return data;
+          }, function (err) {
+            delete ce.groupPromises[key];
+            throw err;
+          });
+          ce.groupPromises[key] = p;
+          return p;
+        }, shouldContinue);
+      }
+      function renderGroupedRange(ctx2, ce, data, from, to, scale) {
+        var cells = ce.cells, indices = data.indices;
+        var lastFontKey = "", lastColor = "";
+        /* At preview scale the lines are ~2.6px tall; drawing them
+           slightly larger keeps ink coverage (and therefore portrait
+           contrast, especially on light backgrounds) close to the
+           full-res mosaic. Zoom/download/video use scale 1 exactly. */
+        var boost = scale >= 1 ? 1 : 1.4;
+        var eff = scale * boost;
+        for (var i = from; i < to; i++) {
+          var fk = data.fontKeys[i];
+          if (fk !== lastFontKey) {
+            lastFontKey = fk;
+            var cut = fk.indexOf("|");
+            ctx2.font = fk.slice(0, cut) + " " +
+              (parseFloat(fk.slice(cut + 1)) * eff).toFixed(2) + "px " + FONT_STACK;
+          }
+          var color = data.colors[i];
+          if (color !== lastColor) { lastColor = color; ctx2.fillStyle = color; }
+          var c = cells[indices[i]];
+          ctx2.fillText(c.text, c.x * scale - c.tw * eff / 2,
+            (c.y + c.size * 0.04) * scale);
+        }
+      }
+      function renderGroupedSliced(ctx2, ce, style, bg, scale, onProgress, shouldContinue, sliceMs, yieldMs) {
+        return ensureGroups(ce, style, bg, shouldContinue).then(function (data) {
+          ctx2.textAlign = "left";
+          ctx2.textBaseline = "middle";
+          return runSliced(ce.cells.length, 2200, function (from, to) {
+            renderGroupedRange(ctx2, ce, data, from, to, scale);
+          }, onProgress, shouldContinue, sliceMs, yieldMs);
+        });
+      }
+
+      /* ----- masks: the line texture per detail, rendered once ----- */
+      function maskFamily(style) { return style === "color" ? "color" : "mono"; }
+      function ensureMask(detail, family, shouldContinue, onProgress) {
+        return ensureCells(detail, null, shouldContinue).then(function (ce) {
+          if (ce.masks[family]) return ce.masks[family];
+          return withRetry(function () {
+            if (ce.masks[family]) return Promise.resolve(ce.masks[family]);
+            if (ce.maskPromises[family]) return ce.maskPromises[family];
+            var scale = previewScale(ce.geom);
+            var mask = document.createElement("canvas");
+            mask.width = Math.round(ce.geom.W * scale);
+            mask.height = Math.round(ce.geom.imgH * scale);
+            var mctx = mask.getContext("2d");
+            var style = family === "color" ? "color" : "mono";
+            var p = renderGroupedSliced(mctx, ce, style, "dark", scale,
+              onProgress, shouldContinue, 12, 0).then(function (ok) {
+              delete ce.maskPromises[family];
+              if (!ok) throw new Error("aborted");
+              var out = { canvas: mask, scale: scale };
+              ce.masks[family] = out;
+              return out;
+            }, function (err) {
+              delete ce.maskPromises[family];
+              throw err;
+            });
+            ce.maskPromises[family] = p;
+            return p;
+          }, shouldContinue);
+        });
+      }
+
+      /* ----- deriving a variant preview from a mask ----- */
+      var deriveLUTs = null;
+      function buildDeriveLUTs() {
+        if (deriveLUTs) return deriveLUTs;
+        var monoLight = new Uint8ClampedArray(256);
+        var roseDark = new Uint8ClampedArray(256 * 3);
+        var roseLight = new Uint8ClampedArray(256 * 3);
+        function putRose(arr, g, t) {
+          var m = roseColor(t).match(/\d+/g);
+          arr[g * 3] = +m[0]; arr[g * 3 + 1] = +m[1]; arr[g * 3 + 2] = +m[2];
+        }
+        for (var g = 0; g < 256; g++) {
+          /* invert the mono-dark grey curve to recover the cell tone */
+          var mc = Math.pow(clamp01((g / 255 - 0.09) / 0.91), 1 / 0.95);
+          monoLight[g] = Math.round(clamp01(mc * (0.60 + 0.40 * mc * mc)) * 255);
+          putRose(roseDark, g, clamp01(0.06 + mc * 1.0));
+          putRose(roseLight, g, clamp01(mc * 1.02 - 0.02));
+        }
+        deriveLUTs = { monoLight: monoLight, roseDark: roseDark, roseLight: roseLight };
+        return deriveLUTs;
+      }
+      function hslToRgb(h, s, l) {
+        h = ((h % 360) + 360) % 360 / 360;
+        if (s === 0) { var v = Math.round(l * 255); return [v, v, v]; }
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var p = 2 * l - q;
+        function hue(t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        return [Math.round(hue(h + 1 / 3) * 255),
+                Math.round(hue(h) * 255),
+                Math.round(hue(h - 1 / 3) * 255)];
+      }
+      /* Recolour mask pixels in place for rows [y0,y1). Alpha (the
+         line coverage) is preserved, so anti-aliasing stays exact
+         and the background is composited separately. */
+      function transformMaskRows(data, w, y0, y1, style, bg) {
+        var luts = buildDeriveLUTs();
+        var i = y0 * w * 4, end = y1 * w * 4;
+        if (style === "color") { /* colour on light */
+          for (; i < end; i += 4) {
+            if (!data[i + 3]) continue;
+            var hsl = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+            var l0 = clamp01((hsl[2] - 0.14) / 0.86);
+            var rgb = hslToRgb(hsl[0], hsl[1], l0 * (0.66 + 0.34 * l0 * l0));
+            data[i] = rgb[0]; data[i + 1] = rgb[1]; data[i + 2] = rgb[2];
+          }
+        } else if (style === "rose") {
+          var arr = bg === "light" ? luts.roseLight : luts.roseDark;
+          for (; i < end; i += 4) {
+            if (!data[i + 3]) continue;
+            var g = data[i] * 3;
+            data[i] = arr[g]; data[i + 1] = arr[g + 1]; data[i + 2] = arr[g + 2];
+          }
+        } else { /* mono on light */
+          var lut = luts.monoLight;
+          for (; i < end; i += 4) {
+            if (!data[i + 3]) continue;
+            var v = lut[data[i]];
+            data[i] = v; data[i + 1] = v; data[i + 2] = v;
+          }
+        }
+      }
+      function isCompositeOnly(style, bg) {
+        return bg === "dark" && (style === "mono" || style === "color");
+      }
+      function composePreview(ce, mask, style, bg, name, transformedCanvas) {
+        var geom = ce.geom, scale = mask.scale;
+        var H = geom.imgH + (name ? 132 : 0);
+        var preview = document.createElement("canvas");
+        preview.width = mask.canvas.width;
+        preview.height = Math.round(H * scale);
+        var pctx = preview.getContext("2d");
+        pctx.fillStyle = bgColor(style, bg);
+        pctx.fillRect(0, 0, preview.width, preview.height);
+        pctx.drawImage(transformedCanvas || mask.canvas, 0, 0);
+        drawNameBandTo(pctx, preview.width, geom.imgH, scale, name, style, bg);
+        return {
+          key: variantKey(style, bg, detailOfCe(ce), name),
+          style: style, bg: bg, detail: detailOfCe(ce), name: name,
+          preview: preview, scale: scale, cells: ce.cells, geom: geom, H: H,
+          ce: ce, approx: false
+        };
+      }
+      function detailOfCe(ce) {
+        for (var d in cellsCache) if (cellsCache[d] === ce) return d;
+        return state.detail;
+      }
+      function buildPreviewOnce(style, bg, detail, name, onProgress, shouldContinue) {
         var key = variantKey(style, bg, detail, name);
-        if (previewCache[key]) {
-          if (onProgress) onProgress(1);
+        if (previewCache[key] && !previewCache[key].approx) {
           return Promise.resolve(previewCache[key]);
         }
         if (buildingKeys[key]) return buildingKeys[key];
-        var p = buildCellsForDetail(detail, onProgress ? function (f) {
-          onProgress(f * 0.45);
-        } : null).then(function (ce) {
-          var geom = ce.geom;
-          var H = geom.imgH + (name ? 132 : 0);
-          var scale = Math.min(0.5, 1400 / geom.W);
-          var preview = document.createElement("canvas");
-          preview.width = Math.round(geom.W * scale);
-          preview.height = Math.round(H * scale);
-          var pctx = preview.getContext("2d");
-          renderStart(pctx, preview.width, preview.height, style, bg);
-          return runSliced(ce.cells.length, 700, function (from, to) {
-            renderRange(pctx, ce.cells, from, to, scale, style, bg);
-          }, onProgress ? function (f) { onProgress(0.45 + f * 0.55); } : null)
-          .then(function () {
-            drawNameBandTo(pctx, preview.width, geom.imgH, scale, name, style, bg);
-            var entry = {
-              key: key, style: style, bg: bg, detail: detail, name: name,
-              preview: preview, scale: scale, cells: ce.cells, geom: geom, H: H
-            };
-            storePreview(entry);
-            return entry;
+        var family = maskFamily(style);
+        var p = ensureCells(detail, onProgress ? function (f) {
+          onProgress(f * 0.4);
+        } : null, shouldContinue).then(function (ce) {
+          return ensureMask(detail, family, shouldContinue, onProgress ? function (f) {
+            onProgress(0.4 + f * 0.55);
+          } : null).then(function (mask) {
+            if (isCompositeOnly(style, bg)) {
+              var entry = composePreview(ce, mask, style, bg, name, null);
+              storePreview(entry);
+              if (onProgress) onProgress(1);
+              return entry;
+            }
+            var tmp = document.createElement("canvas");
+            tmp.width = mask.canvas.width;
+            tmp.height = mask.canvas.height;
+            var tctx = tmp.getContext("2d");
+            tctx.drawImage(mask.canvas, 0, 0);
+            var imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
+            return runSliced(tmp.height, 90, function (y0, y1) {
+              transformMaskRows(imgData.data, tmp.width, y0, y1, style, bg);
+            }, onProgress ? function (f) { onProgress(0.95 + f * 0.05); } : null,
+            shouldContinue, 8, 0).then(function (ok) {
+              if (!ok) throw new Error("aborted");
+              tctx.putImageData(imgData, 0, 0);
+              var entry = composePreview(ce, mask, style, bg, name, tmp);
+              storePreview(entry);
+              return entry;
+            });
           });
         }).then(function (entry) {
           delete buildingKeys[key];
@@ -1340,7 +1686,168 @@
         buildingKeys[key] = p;
         return p;
       }
-      /* swap a cached variant in — synchronous, same frame as the click */
+      function ensurePreview(style, bg, detail, name, shouldContinue, onProgress) {
+        return withRetry(function () {
+          return buildPreviewOnce(style, bg, detail, name, onProgress, shouldContinue);
+        }, shouldContinue);
+      }
+      /* Same-frame derivation on a click when the mask is already
+         ready. Composite and lookup-table variants cost a few tens
+         of ms at most; colour-on-light (per-pixel HSL) is prepared
+         in the background instead and refined in. */
+      function trySyncDerive(style, bg, detail, name) {
+        var ce = cellsCache[detail];
+        if (!ce) return null;
+        var mask = ce.masks[maskFamily(style)];
+        if (!mask) return null;
+        if (style === "color" && bg === "light") return null;
+        try {
+          if (isCompositeOnly(style, bg)) {
+            var e1 = composePreview(ce, mask, style, bg, name, null);
+            storePreview(e1);
+            return e1;
+          }
+          var tmp = document.createElement("canvas");
+          tmp.width = mask.canvas.width;
+          tmp.height = mask.canvas.height;
+          var tctx = tmp.getContext("2d");
+          tctx.drawImage(mask.canvas, 0, 0);
+          var imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
+          transformMaskRows(imgData.data, tmp.width, 0, tmp.height, style, bg);
+          tctx.putImageData(imgData, 0, 0);
+          var e2 = composePreview(ce, mask, style, bg, name, tmp);
+          storePreview(e2);
+          return e2;
+        } catch (e) {
+          return null;
+        }
+      }
+      /* Instant approximation swapped in the same frame as a click
+         whose exact preview is not ready yet; the background queue
+         replaces it with the exact preview moments later. The
+         portrait visibly changes immediately — no waiting, no
+         progress gate on a button. */
+      function makeApproxEntry(style, bg, detail, name) {
+        var base = currentEntry;
+        if (!base) return null;
+        var ce = cellsCache[detail] || null;
+        var preview = document.createElement("canvas");
+        preview.width = base.preview.width;
+        preview.height = base.preview.height;
+        var pctx = preview.getContext("2d");
+        var colorMask = ce && ce.masks.color;
+        if (style === "color" && bg === "light" && colorMask) {
+          /* exact lines, light background; tones refine in after */
+          pctx.fillStyle = bgColor(style, bg);
+          pctx.fillRect(0, 0, preview.width, preview.height);
+          pctx.drawImage(colorMask.canvas, 0, 0, preview.width,
+            Math.round(ce.geom.imgH * base.scale));
+          drawNameBandTo(pctx, preview.width, ce.geom.imgH, base.scale, name, style, bg);
+        } else if (detail !== base.detail && style === base.style && bg === base.bg) {
+          /* detail change: resample so line density visibly changes */
+          var factor = DETAIL_ORDER[detail] < DETAIL_ORDER[base.detail] ? 0.42 : 0.76;
+          var small = document.createElement("canvas");
+          small.width = Math.max(2, Math.round(preview.width * factor));
+          small.height = Math.max(2, Math.round(preview.height * factor));
+          small.getContext("2d").drawImage(base.preview, 0, 0, small.width, small.height);
+          pctx.fillStyle = bgColor(style, bg);
+          pctx.fillRect(0, 0, preview.width, preview.height);
+          pctx.imageSmoothingEnabled = true;
+          pctx.drawImage(small, 0, 0, preview.width, preview.height);
+        } else {
+          pctx.drawImage(base.preview, 0, 0);
+          if (bg !== base.bg) {
+            pctx.fillStyle = bg === "light"
+              ? "rgba(255,250,247,0.66)" : "rgba(12,6,16,0.62)";
+            pctx.fillRect(0, 0, preview.width, preview.height);
+          }
+          if (style === "rose" && base.style !== "rose") {
+            pctx.globalCompositeOperation = "color";
+            pctx.fillStyle = "#ff5c85";
+            pctx.fillRect(0, 0, preview.width, preview.height);
+            pctx.globalCompositeOperation = "source-over";
+          } else if (style === "mono" && base.style !== "mono") {
+            pctx.globalCompositeOperation = "saturation";
+            pctx.fillStyle = "#808080";
+            pctx.fillRect(0, 0, preview.width, preview.height);
+            pctx.globalCompositeOperation = "source-over";
+          } else if (style === "color" && base.style !== "color") {
+            try {
+              var imgData = pctx.getImageData(0, 0, preview.width, preview.height);
+              var data = imgData.data;
+              var stops = bg === "light"
+                ? [[42, 21, 53], [122, 62, 138], [198, 102, 138], [242, 178, 138], [255, 250, 247]]
+                : [[16, 7, 28], [74, 32, 110], [178, 62, 110], [242, 178, 138], [255, 241, 224]];
+              var lut = new Uint8ClampedArray(256 * 3);
+              for (var g = 0; g < 256; g++) {
+                var f = g / 255 * (stops.length - 1);
+                var a = stops[Math.floor(f)], b = stops[Math.min(stops.length - 1, Math.floor(f) + 1)];
+                var fr = f - Math.floor(f);
+                lut[g * 3] = a[0] + (b[0] - a[0]) * fr;
+                lut[g * 3 + 1] = a[1] + (b[1] - a[1]) * fr;
+                lut[g * 3 + 2] = a[2] + (b[2] - a[2]) * fr;
+              }
+              for (var i = 0; i < data.length; i += 4) {
+                var lum = (data[i] * 54 + data[i + 1] * 182 + data[i + 2] * 19) >> 8;
+                data[i] = lut[lum * 3];
+                data[i + 1] = lut[lum * 3 + 1];
+                data[i + 2] = lut[lum * 3 + 2];
+              }
+              pctx.putImageData(imgData, 0, 0);
+            } catch (e) { /* approximation only; exact preview follows */ }
+          }
+        }
+        var geom = ce ? ce.geom : base.geom;
+        var H = geom.imgH + (name ? 132 : 0);
+        var est = ce ? null : computeGeom(detail);
+        var entry = {
+          key: variantKey(style, bg, detail, name),
+          style: style, bg: bg, detail: detail, name: name,
+          preview: preview, scale: base.scale,
+          cells: ce ? ce.cells : base.cells, geom: geom, H: H,
+          ce: ce || base.ce, approx: true,
+          statsOverride: est ? {
+            lines: est.cols * est.rows,
+            res: est.W + "×" + (est.imgH + (name ? 132 : 0)) + "px HD"
+          } : null
+        };
+        return entry;
+      }
+
+      /* Paint the on-screen canvas from the preview (1120px wide —
+         crisp at display size, light to composite). The full-res
+         mosaic is only painted when zoomed in, so a variant switch
+         never pays for downscaling 3300px in the click frame. */
+      function paintDisplayCanvas() {
+        if (!currentEntry) return;
+        var entry = currentEntry;
+        var zoomed = $("artScroll").classList.contains("zoomed");
+        var fullReady = fullKey === entry.key && artFullOwner === entry.key;
+        if (zoomed && fullReady) {
+          if (canvas.width !== entry.geom.W || canvas.height !== entry.H) {
+            canvas.width = entry.geom.W; canvas.height = entry.H;
+          }
+          ctx.drawImage(artFull, 0, 0);
+        } else {
+          if (canvas.width !== entry.preview.width ||
+              canvas.height !== entry.preview.height) {
+            canvas.width = entry.preview.width;
+            canvas.height = entry.preview.height;
+          }
+          ctx.drawImage(entry.preview, 0, 0);
+        }
+      }
+      function segSync(id, attr, val) {
+        $(id).querySelectorAll("button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute(attr) === val);
+        });
+      }
+      function resyncControls() {
+        segSync("styleSeg", "data-style", state.style);
+        segSync("bgSeg", "data-bg", state.bg);
+        segSync("detailSeg", "data-detail", state.detail);
+      }
+      /* swap a variant in — synchronous, same frame as the click */
       function applyEntry(entry, keepConcealed) {
         state.style = entry.style; state.bg = entry.bg;
         state.detail = entry.detail; state.name = entry.name;
@@ -1348,68 +1855,140 @@
         state.cols = entry.geom.cols; state.rows = entry.geom.rows;
         state.cellW = entry.geom.cellW; state.cellH = entry.geom.cellH;
         state.imgH = entry.geom.imgH;
+        state.fullW = entry.geom.W; state.fullH = entry.H;
         currentKey = entry.key; currentEntry = entry;
-        canvas.width = entry.geom.W; canvas.height = entry.H;
-        ctx.fillStyle = bgColor(entry.style, entry.bg);
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(entry.preview, 0, 0, canvas.width, canvas.height);
+        paintDisplayCanvas();
         $("origOverlay").style.height = (entry.geom.imgH / entry.H * 100) + "%";
         $("statLangs").textContent = LANGS.length;
-        $("statLines").textContent = entry.cells.length.toLocaleString("en-US");
-        $("statRes").textContent = entry.geom.W + "×" + entry.H + "px HD";
+        if (entry.statsOverride) {
+          $("statLines").textContent = entry.statsOverride.lines.toLocaleString("en-US");
+          $("statRes").textContent = entry.statsOverride.res;
+        } else {
+          $("statLines").textContent = entry.cells.length.toLocaleString("en-US");
+          $("statRes").textContent = entry.geom.W + "×" + entry.H + "px HD";
+        }
         if (!keepConcealed) {
           canvas.classList.remove("concealed");
-          $("bands").classList.remove("on");
+          $("tiles").classList.remove("on");
           $("heroLine").classList.remove("on");
           $("heroLine").style.opacity = "0";
           $("progressPill").classList.remove("on");
           applyView();
         }
-        if (fullKey !== entry.key) ensureFull();
+        resyncControls();
       }
-      /* render the full-HD mosaic in the background, time-sliced;
-         the preview is already on screen, so nothing ever waits */
-      function ensureFull() {
-        if (!currentEntry || fullKey === currentKey) return Promise.resolve(true);
+      /* Full-HD mosaic for zoom/download/video. Rendered in the
+         background at low priority so it never makes the page feel
+         slow; an export click upgrades the same render to urgent. */
+      function ensureFull(urgent) {
+        if (!currentEntry || currentEntry.approx) return Promise.resolve(false);
+        if (fullKey === currentKey && artFullOwner === currentKey) {
+          return Promise.resolve(true);
+        }
+        if (urgent) fullUrgent = true;
+        if (fullPromise && artFullOwner === currentKey) return fullPromise;
         var entry = currentEntry, key = entry.key;
         var token = ++fullToken;
+        artFullOwner = key;
         artFull.width = entry.geom.W; artFull.height = entry.H;
         renderStart(fctx, artFull.width, artFull.height, entry.style, entry.bg);
-        return runSliced(entry.cells.length, 700, function (from, to) {
-          renderRange(fctx, entry.cells, from, to, 1, entry.style, entry.bg);
-        }, null, function () { return token === fullToken; }).then(function () {
-          if (token !== fullToken) return false;
+        var ce = entry.ce || cellsCache[entry.detail];
+        fullPromise = renderGroupedSliced(fctx, ce, entry.style, entry.bg, 1,
+          null, function () { return token === fullToken; },
+          function () { return fullUrgent ? 14 : 7; },
+          function () { return fullUrgent ? 0 : 12; }
+        ).then(function (ok) {
+          if (token !== fullToken || !ok) return false;
           drawNameBandTo(fctx, artFull.width, entry.geom.imgH, 1, entry.name, entry.style, entry.bg);
           fullKey = key;
-          if (currentKey === key && !state.animating && !state.loading) {
-            ctx.drawImage(artFull, 0, 0);
+          fullPromise = null;
+          fullUrgent = false;
+          if (currentKey === key && !state.loading &&
+              $("artScroll").classList.contains("zoomed")) {
+            paintDisplayCanvas(); /* sharpen the zoomed view */
           }
           return true;
+        }).catch(function () {
+          if (token === fullToken) { fullPromise = null; fullUrgent = false; }
+          return false;
         });
+        return fullPromise;
       }
-      /* direct/instant switch for style, background and detail buttons */
+      /* Export preparation: refine an approximation first, then the
+         full-res mosaic, urgently. Resolves false if the variant
+         changed underneath the export. */
+      function prepareFullForExport() {
+        var key = currentKey, imgId = state.imgId;
+        var entry = currentEntry;
+        if (!entry) return Promise.resolve(false);
+        var refine = entry.approx
+          ? ensurePreview(entry.style, entry.bg, entry.detail, entry.name,
+              function () { return imgId === state.imgId; })
+            .then(function (real) {
+              if (currentKey === key && imgId === state.imgId) applyEntry(real);
+            })
+          : Promise.resolve();
+        return refine.then(function () {
+          if (currentKey !== key || imgId !== state.imgId) return false;
+          return ensureFull(true);
+        }).then(function (ok) {
+          return !!ok && fullKey === key && currentKey === key && imgId === state.imgId;
+        }).catch(function () { return false; });
+      }
+      /* Direct/instant switch for colour, background and detail
+         buttons: cached swap, same-frame derivation, or same-frame
+         approximation + invisible refinement. Never a wait. */
       function switchVariant(style, bg, detail) {
-        if (state.loading || state.recording || !state.img) return;
+        if (state.loading || state.recording || !state.img) { resyncControls(); return; }
+        var wasAnimating = state.animating;
         cancelReveal(true);
         state.animating = false;
-        var token = ++switchToken;
+        if (wasAnimating) {
+          /* switching mid-reveal: settle straight onto the portrait */
+          canvas.classList.remove("concealed");
+          $("tiles").classList.remove("on");
+          $("tiles").innerHTML = "";
+          tileEls = [];
+          $("heroLine").classList.remove("on");
+          $("heroLine").style.opacity = "0";
+          $("progressPill").classList.remove("on");
+          applyView();
+        }
         var key = variantKey(style, bg, detail, state.name);
-        var cached = previewCache[key];
-        if (cached) {
-          applyEntry(cached); /* same frame */
-          scheduleIdlePrerender();
+        if (key === currentKey && currentEntry && !currentEntry.approx) {
+          resyncControls();
+          scheduleBackground();
           return;
         }
-        /* not cached yet: the button state already changed instantly;
-           keep the current portrait up and swap the moment the
-           time-sliced render lands — the page stays responsive */
-        buildPreview(style, bg, detail, state.name).then(function (entry) {
-          if (token !== switchToken) return;
-          applyEntry(entry);
-          scheduleIdlePrerender();
-        }).catch(function () { toast("That style could not be applied. Please try again."); });
+        ++switchToken;
+        if (fullKey !== key) {
+          ++fullToken; /* previous variant's full-res render is moot */
+          artFullOwner = "";
+          fullPromise = null;
+          fullUrgent = false;
+        }
+        var cached = previewCache[key];
+        if (cached && !cached.approx) {
+          applyEntry(cached); /* same frame */
+          scheduleBackground();
+          return;
+        }
+        var derived = trySyncDerive(style, bg, detail, state.name);
+        if (derived) {
+          applyEntry(derived); /* same frame */
+          scheduleBackground();
+          return;
+        }
+        var approx = makeApproxEntry(style, bg, detail, state.name);
+        if (approx) {
+          applyEntry(approx); /* visible change in the click frame */
+          scheduleBackground(); /* exact preview refines in behind it */
+          return;
+        }
+        resyncControls();
       }
-      /* name changes are a cheap copy + band redraw: instant */
+      /* Name changes are a cheap copy + band redraw: instant. Other
+         variants pick the new name up by derivation in the queue. */
       function applyName(name) {
         if (state.loading || state.recording || !currentEntry) return;
         if (name === state.name) return;
@@ -1429,10 +2008,16 @@
         var entry = {
           key: variantKey(base.style, base.bg, base.detail, name),
           style: base.style, bg: base.bg, detail: base.detail, name: name,
-          preview: preview, scale: base.scale, cells: base.cells, geom: base.geom, H: H
+          preview: preview, scale: base.scale, cells: base.cells, geom: base.geom, H: H,
+          ce: base.ce, approx: base.approx,
+          statsOverride: base.approx && base.statsOverride ? {
+            lines: base.statsOverride.lines,
+            res: base.geom.W + "×" + H + "px HD"
+          } : null
         };
+        previewCache = {}; previewOrder = []; /* old-name variants are stale */
         storePreview(entry);
-        if (fullKey === base.key) {
+        if (fullKey === base.key && artFullOwner === base.key && !base.approx) {
           var tmp = document.createElement("canvas");
           tmp.width = artFull.width; tmp.height = base.geom.imgH;
           tmp.getContext("2d").drawImage(artFull, 0, 0, artFull.width, base.geom.imgH, 0, 0, artFull.width, base.geom.imgH);
@@ -1441,47 +2026,99 @@
           fctx.drawImage(tmp, 0, 0);
           drawNameBandTo(fctx, artFull.width, base.geom.imgH, 1, name, base.style, base.bg);
           fullKey = entry.key;
+          artFullOwner = entry.key;
+        } else if (fullKey !== entry.key) {
+          ++fullToken;
+          artFullOwner = "";
+          fullPromise = null;
+          fullUrgent = false;
         }
         applyEntry(entry);
-        scheduleIdlePrerender();
+        scheduleBackground();
       }
-      /* pre-render the variants a visitor is likely to tap next,
-         one at a time during idle time, never blocking interaction */
-      function scheduleIdlePrerender() {
-        var token = ++idleToken;
+      /* Background preparation, in tap-likelihood order, starting as
+         soon as the gate reaches 100% (during the reveal) and after
+         every switch. Plain time-sliced yields — no idle-callback
+         waits — and a newer click reprioritises instantly. The
+         full-res mosaic goes last, at low priority. */
+      function scheduleBackground() {
+        var token = ++queueToken;
         var imgId = state.imgId;
-        var jobs = [];
-        ["color", "rose", "mono"].forEach(function (st) {
-          ["dark", "light"].forEach(function (bg) {
-            jobs.push([st, bg, state.detail]);
-          });
-        });
-        ["classic", "hd", "ultra"].forEach(function (dt) {
-          jobs.push([state.style, state.bg, dt]);
-        });
+        if (state.loading || !state.img) return;
         var name = state.name;
-        function next() {
-          if (token !== idleToken || imgId !== state.imgId || state.loading) return;
-          var job = null;
-          while (jobs.length) {
-            var j = jobs.shift();
-            if (!previewCache[variantKey(j[0], j[1], j[2], name)]) { job = j; break; }
+        var curStyle = state.style, curBg = state.bg, curDetail = state.detail;
+        var jobs = [];
+        var seen = {};
+        function add(style, bg, detail) {
+          var k = variantKey(style, bg, detail, name);
+          if (seen[k] || (previewCache[k] && !previewCache[k].approx)) return;
+          seen[k] = true;
+          jobs.push([style, bg, detail]);
+        }
+        if (currentEntry && currentEntry.approx) {
+          add(currentEntry.style, currentEntry.bg, currentEntry.detail);
+        }
+        if ($("artScroll").classList.contains("zoomed")) jobs.push(["__full__"]);
+        /* every colour/background combination at the current detail */
+        add("color", "dark", curDetail);
+        add("color", "light", curDetail);
+        add("rose", "dark", curDetail);
+        add("rose", "light", curDetail);
+        add("mono", "light", curDetail);
+        add("mono", "dark", curDetail);
+        /* the other detail levels in the current style/background */
+        add(curStyle, curBg, "classic");
+        add(curStyle, curBg, "ultra");
+        add(curStyle, curBg, "hd");
+        /* colour masks for the other details, so a colour tap after
+           a detail tap (or the reverse) is also a cached swap */
+        add("color", "dark", "classic");
+        add("color", "light", "classic");
+        add("color", "dark", "ultra");
+        add("color", "light", "ultra");
+        function alive() {
+          return token === queueToken && imgId === state.imgId && !state.loading;
+        }
+        /* In-progress mask/cell work is never aborted by a newer
+           click reprioritising the queue — it finishes and caches,
+           and the new queue joins the same promise. Only a new
+           photo (generation change) cancels it. Without this,
+           tapping through options starved the colour mask forever
+           and every tap landed on an approximation. */
+        var gen = generation;
+        function jobAlive() { return gen === generation && imgId === state.imgId; }
+        (function run() {
+          if (!alive()) return Promise.resolve();
+          var job = jobs.shift();
+          if (job && job[0] === "__full__") {
+            if (currentEntry && !currentEntry.approx && fullKey !== currentKey) {
+              return ensureFull(false).then(function () {}).then(run);
+            }
+            return run();
           }
-          if (!job) return;
-          buildPreview(job[0], job[1], job[2], name).then(function () {
-            if (token === idleToken) idleWait(next);
-          }).catch(function () {});
-        }
-        function idleWait(cb) {
-          if (window.requestIdleCallback) requestIdleCallback(cb, { timeout: 2500 });
-          else setTimeout(cb, 350);
-        }
-        idleWait(next);
+          if (!job) {
+            if (currentEntry && !currentEntry.approx &&
+                fullKey !== currentKey && alive()) {
+              return ensureFull(false).then(function () {});
+            }
+            return Promise.resolve();
+          }
+          return ensurePreview(job[0], job[1], job[2], name, jobAlive)
+            .then(function (entry) {
+              if (alive() && currentEntry && currentEntry.approx &&
+                  entry.key === currentKey) {
+                applyEntry(entry); /* invisible refinement lands */
+              }
+            })
+            .catch(function () {})
+            .then(run);
+        })();
       }
       function clearVariantCaches() {
         cellsCache = {}; previewCache = {}; previewOrder = []; buildingKeys = {};
-        currentKey = ""; currentEntry = null; fullKey = "";
-        ++switchToken; ++fullToken; ++idleToken;
+        currentKey = ""; currentEntry = null; fullKey = ""; artFullOwner = "";
+        fullPromise = null; fullUrgent = false;
+        ++switchToken; ++fullToken; ++queueToken; ++generation;
       }
 
       /* ---------- loading gate + single-line reveal ----------
@@ -1489,14 +2126,14 @@
          NOWHERE: the art frame, the original photo and the compare
          overlay are all concealed behind the gate. Only when the
          progress reaches exactly 100% does the portrait appear —
-         with the animation: one big line first, then the zoom-out
-         as the remaining lines arrive from far away. */
+         with the animation: one big line first, shrinking into its
+         place as the remaining lines arrive from all four sides. */
       var stageVisible = true;
       var revealRaf = 0, revealElapsed = 0, revealLastTs = 0, revealDone = null, revealToken = 0;
       var pipelineToken = 0;
 
       function focalOrigin() {
-        return { x: 50, y: (state.imgH * 0.42) / canvas.height * 100 };
+        return { x: 50, y: (state.imgH * 0.42) / state.fullH * 100 };
       }
       function setControlsEnabled(on) {
         ["downloadBtn", "videoBtn", "replayBtn", "zoomBtn"].forEach(function (id) {
@@ -1517,9 +2154,9 @@
         cancelReveal(true);
         hideTip(true);
         canvas.classList.add("concealed");
-        $("bands").classList.remove("on");
-        $("bands").innerHTML = "";
-        bandEls = [];
+        $("tiles").classList.remove("on");
+        $("tiles").innerHTML = "";
+        tileEls = [];
         $("heroLine").classList.remove("on");
         $("heroLine").style.opacity = "0";
         /* Every rendering of the photo leaves the page right now, in
@@ -1612,8 +2249,9 @@
           })
           .then(function () {
             if (!alive()) return;
-            /* cells + preview: 24% -> 62% */
-            return buildPreview(state.style, state.bg, state.detail, state.name,
+            /* cells + preview mask: 24% -> 62% */
+            return ensurePreview(state.style, state.bg, state.detail, state.name,
+              alive,
               function (f) {
                 if (alive()) setGate(24 + 38 * f, f < 0.45 ? "Writing your lines…" : "Drawing your portrait…");
               }).then(function (e) { entry = e; });
@@ -1621,14 +2259,14 @@
           .then(function () {
             if (!alive() || !entry) return;
             /* full-HD mosaic behind the gate: 62% -> 96% */
+            artFullOwner = entry.key;
             artFull.width = entry.geom.W; artFull.height = entry.H;
             renderStart(fctx, artFull.width, artFull.height, entry.style, entry.bg);
             var total = entry.cells.length;
-            return runSliced(total, 700, function (from, to) {
-              renderRange(fctx, entry.cells, from, to, 1, entry.style, entry.bg);
-            }, function (f) {
-              if (alive()) setGate(62 + 34 * f, "Drawing " + total.toLocaleString("en-US") + " lines…");
-            });
+            return renderGroupedSliced(fctx, entry.ce, entry.style, entry.bg, 1,
+              function (f) {
+                if (alive()) setGate(62 + 34 * f, "Drawing " + total.toLocaleString("en-US") + " lines…");
+              }, alive, 12, 0);
           })
           .then(function () {
             if (!alive() || !entry) return;
@@ -1652,10 +2290,13 @@
             setView("art");
             applyEntry(entry, true); /* still concealed for the reveal */
             canvas.classList.add("concealed");
-            if (reduced) { showFinal(); scheduleIdlePrerender(); return; }
+            /* prepare every variant during the reveal, so the first
+               button tap after it is already a cached swap */
+            scheduleBackground();
+            if (reduced) { showFinal(); return; }
             scrollStageThen(function () {
               if (!alive()) return;
-              playReveal().then(function () { scheduleIdlePrerender(); });
+              playReveal();
             });
           })
           .catch(function () {
@@ -1666,7 +2307,7 @@
       function showFinal() {
         cancelReveal(true);
         canvas.classList.remove("concealed");
-        $("bands").classList.remove("on");
+        $("tiles").classList.remove("on");
         $("heroLine").classList.remove("on");
         $("heroLine").style.opacity = "0";
         $("progressPill").classList.remove("on");
@@ -1677,78 +2318,86 @@
         if (revealRaf) cancelAnimationFrame(revealRaf);
         revealRaf = 0;
         state.animating = false;
-        $("artZoom").classList.remove("animating");
-        $("artZoom").style.transform = "";
-        $("bands").style.transform = "";
         if (!keepConcealed) $("progressPill").classList.remove("on");
         if (revealDone) { var d = revealDone; revealDone = null; d(false); }
       }
 
-      /* slice the finished mosaic into horizontal bands for the reveal */
-      var bandEls = [];
-      function buildBands() {
-        var box = $("bands");
+      /* Slice the finished mosaic into a grid of tiles for the reveal.
+         Tiles are cut from the preview (1120px wide, well over display
+         size) with a 1px bleed so no hairline seams can show, and
+         each remembers which side it flies in from. */
+      var tileEls = [], revealFrameW = 0, revealFrameH = 0, heroCell = null;
+      function buildTiles() {
+        var box = $("tiles");
         box.innerHTML = "";
-        bandEls = [];
-        var src = (fullKey === currentKey || !currentEntry) ? artFull : currentEntry.preview;
-        var H = src.height, W = src.width;
-        var centre = H * 0.42;
-        for (var i = 0; i < BAND_COUNT; i++) {
-          var y0 = Math.floor(i * H / BAND_COUNT);
-          var y1 = Math.floor((i + 1) * H / BAND_COUNT);
+        tileEls = [];
+        var src = currentEntry ? currentEntry.preview : artFull;
+        var W = src.width, H = src.height;
+        box.style.background = bgColor();
+        var layout = tileLayout();
+        for (var i = 0; i < layout.length; i++) {
+          var t = layout[i];
+          var sx = Math.max(0, Math.floor(t.x0 * W) - 1);
+          var sy = Math.max(0, Math.floor(t.y0 * H) - 1);
+          var sx1 = Math.min(W, Math.ceil(t.x1 * W) + 1);
+          var sy1 = Math.min(H, Math.ceil(t.y1 * H) + 1);
           var c = document.createElement("canvas");
-          c.width = W; c.height = Math.max(1, y1 - y0);
-          c.getContext("2d").drawImage(src, 0, y0, W, y1 - y0, 0, 0, W, y1 - y0);
-          c.style.top = (y0 / H * 100) + "%";
-          c.style.height = ((y1 - y0) / H * 100) + "%";
-          var mid = (y0 + y1) / 2;
-          bandEls.push({
-            el: c,
-            dist: Math.min(1, Math.abs(mid - centre) / (H * 0.58)),
-            sign: mid < centre ? -1 : 1
-          });
+          c.width = Math.max(1, sx1 - sx); c.height = Math.max(1, sy1 - sy);
+          c.getContext("2d").drawImage(src, sx, sy, sx1 - sx, sy1 - sy, 0, 0, sx1 - sx, sy1 - sy);
+          c.style.left = (sx / W * 100) + "%";
+          c.style.top = (sy / H * 100) + "%";
+          c.style.width = ((sx1 - sx) / W * 100) + "%";
+          c.style.height = ((sy1 - sy) / H * 100) + "%";
+          tileEls.push({ el: c, t: t });
           box.appendChild(c);
         }
+        var inner = $("artInner");
+        revealFrameW = inner.clientWidth || 600;
+        revealFrameH = inner.clientHeight || 750;
       }
       function paintReveal(ms) {
+        /* the one big line: alone first, then shrinking toward its
+           true place in the portrait */
         var hero = heroStateAt(ms);
         var heroEl = $("heroLine");
+        var cell = heroCell || centreCell();
+        var dx = (cell.x / state.fullW - 0.5) * revealFrameW * hero.shrinkF;
+        var dy = (cell.y / state.fullH - 0.5) * revealFrameH * hero.shrinkF;
         heroEl.style.opacity = hero.opacity.toFixed(3);
-        heroEl.style.transform = "scale(" + hero.scale.toFixed(4) + ")";
-        var box = $("bands");
-        var o = focalOrigin();
-        box.style.transformOrigin = o.x + "% " + o.y + "%";
-        box.style.transform = "scale(" + zoomScaleAt(ms).toFixed(4) + ")";
-        var frameH = $("artInner").clientHeight || 600;
-        for (var i = 0; i < bandEls.length; i++) {
-          var b = bandEls[i];
-          var s = bandStateAt(ms, b.dist, b.sign);
-          b.el.style.opacity = s.opacity.toFixed(3);
-          b.el.style.transform = "translateY(" + (s.offset * frameH).toFixed(1) + "px) scale(" + s.scale.toFixed(4) + ")";
+        heroEl.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) +
+          "px) scale(" + hero.scale.toFixed(4) + ")";
+        $("heroLang").style.opacity = hero.langOpacity.toFixed(3);
+        /* tiles flying in from above, below, left and right */
+        for (var i = 0; i < tileEls.length; i++) {
+          var item = tileEls[i];
+          var st = tileStateAt(ms, item.t);
+          item.el.style.opacity = st.opacity.toFixed(3);
+          item.el.style.transform = "translate(" + (st.dx * revealFrameW).toFixed(1) +
+            "px," + (st.dy * revealFrameH).toFixed(1) + "px) scale(" + st.scale.toFixed(4) + ")";
         }
       }
       /* Play the reveal. Resolves true when it finishes, false if a
          newer render interrupted it. The main canvas stays concealed
-         until the bands have settled exactly into place. */
+         until the tiles have settled exactly into place. */
       function playReveal() {
         cancelReveal(true);
         hideTip(true);
         if (reduced || !state.cells.length) { showFinal(); return Promise.resolve(true); }
-        var cell = centreCell();
+        heroCell = centreCell();
         var phraseEl = $("heroPhrase");
-        phraseEl.textContent = cell.phrase;
-        $("heroLang").textContent = cell.lang;
-        var len = cell.phrase.length;
+        phraseEl.textContent = heroCell.phrase;
+        $("heroLang").textContent = heroCell.lang;
+        var len = heroCell.phrase.length;
         phraseEl.style.fontSize = len <= 12 ? "clamp(2.6rem, 11vw, 4.6rem)"
           : len <= 22 ? "clamp(2rem, 8.5vw, 3.4rem)"
           : "clamp(1.5rem, 6.5vw, 2.5rem)";
-        buildBands();
+        buildTiles();
         canvas.classList.add("concealed");
-        $("bands").classList.add("on");
+        $("tiles").classList.add("on");
         $("heroLine").classList.add("on");
         state.animating = true;
         var pill = $("progressPill"), pct = $("progressPct");
-        $("progressText").textContent = "One line… then zooming out";
+        $("progressText").textContent = "One line… then lines from every side";
         pill.classList.add("on");
         revealElapsed = 0;
         revealLastTs = performance.now();
@@ -1770,15 +2419,18 @@
             } else {
               revealRaf = 0;
               state.animating = false;
-              /* bands now match the portrait exactly: uncover it */
+              /* tiles now match the portrait exactly: uncover it */
+              paintDisplayCanvas();
               canvas.classList.remove("concealed");
               setTimeout(function () {
-                $("bands").classList.remove("on");
+                $("tiles").classList.remove("on");
+                $("tiles").innerHTML = "";
+                tileEls = [];
                 $("heroLine").classList.remove("on");
                 $("heroLine").style.opacity = "0";
                 pill.classList.remove("on");
                 applyView();
-              }, 240);
+              }, 160);
               var d = revealDone; revealDone = null;
               if (d) d(true);
             }
@@ -1814,12 +2466,13 @@
         /* the rect already accounts for display scaling and the zoomed
            (280%-wide, scrollable) layout, so this maps straight back
            to mosaic coordinates; row/column lookup is O(1) */
-        var x = (clientX - rect.left) / rect.width * canvas.width;
-        var y = (clientY - rect.top) / rect.height * canvas.height;
-        if (x < 0 || y < 0 || x >= canvas.width || y >= state.imgH) return null;
+        var x = (clientX - rect.left) / rect.width * state.fullW;
+        var y = (clientY - rect.top) / rect.height * state.fullH;
+        if (x < 0 || y < 0 || x >= state.fullW || y >= state.imgH) return null;
         var col = Math.min(state.cols - 1, Math.floor(x / state.cellW));
         var row = Math.min(state.rows - 1, Math.floor(y / state.cellH));
         var index = row * state.cols + col;
+        if (!state.cells[index]) return null;
         return { cell: state.cells[index], index: index };
       }
       function placeTip(clientX, clientY) {
@@ -1838,10 +2491,10 @@
         $("ttPhrase").textContent = cell.phrase;
         $("ttSub").textContent = "“I love you” in " + cell.lang;
         highlightEl.style.display = "block";
-        highlightEl.style.left = (cell.x / canvas.width * 100) + "%";
-        highlightEl.style.top = (cell.y / canvas.height * 100) + "%";
-        highlightEl.style.width = (state.cellW / canvas.width * 100) + "%";
-        highlightEl.style.height = (state.cellH / canvas.height * 100) + "%";
+        highlightEl.style.left = (cell.x / state.fullW * 100) + "%";
+        highlightEl.style.top = (cell.y / state.fullH * 100) + "%";
+        highlightEl.style.width = (state.cellW / state.fullW * 100) + "%";
+        highlightEl.style.height = (state.cellH / state.fullH * 100) + "%";
         highlightEl.style.minWidth = "46px";
         highlightEl.style.minHeight = "17px";
         tip.classList.add("on");
@@ -1935,8 +2588,8 @@
         var inner = $("artInner").getBoundingClientRect();
         var cell = state.cells[index];
         showTip(cell, index,
-          inner.left + cell.x / canvas.width * inner.width,
-          inner.top + cell.y / canvas.height * inner.height, true, false);
+          inner.left + cell.x / state.fullW * inner.width,
+          inner.top + cell.y / state.fullH * inner.height, true, false);
       });
       canvas.addEventListener("blur", function () { hideTip(true); });
 
@@ -1969,7 +2622,7 @@
           ov.style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";
           div.style.display = "block";
           div.style.left = "calc(" + p + "% - 1px)";
-          div.style.height = (state.imgH / canvas.height * 100) + "%";
+          div.style.height = (state.imgH / state.fullH * 100) + "%";
           range.classList.add("on"); range.value = p;
         }
       }
@@ -2002,6 +2655,11 @@
         if (state.loading || state.animating) return;
         hideTip(true);
         var sc = $("artScroll"), on = sc.classList.toggle("zoomed");
+        paintDisplayCanvas(); /* instant; full-res sharpens in behind it */
+        if (on && fullKey !== currentKey) {
+          if (currentEntry && currentEntry.approx) scheduleBackground();
+          else ensureFull(false);
+        }
         this.setAttribute("aria-pressed", on ? "true" : "false");
         this.querySelector("span").textContent = on ? "Fit" : "Zoom";
         if (on) toast("Now every line is readable — scroll to explore, tap a line for its language");
@@ -2075,7 +2733,8 @@
       function segWire(id, attr, fn) {
         $(id).querySelectorAll("button").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            if (state.recording || state.loading) return;
+            if (state.recording) { toast("Recording your video — one moment…"); return; }
+            if (state.loading) { toast("Your portrait is still loading — one moment…"); return; }
             $(id).querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
             btn.classList.add("active");
             fn(btn.getAttribute(attr));
@@ -2091,7 +2750,7 @@
         clearTimeout(nameTimer);
         nameTimer = setTimeout(function () {
           applyName(e.target.value.trim());
-        }, 300);
+        }, 180);
       });
       $("replayBtn").addEventListener("click", function () {
         if (state.recording || state.loading) return;
@@ -2110,14 +2769,15 @@
         return "i-love-you" + name;
       }
       $("downloadBtn").addEventListener("click", function () {
-        if (state.loading) return;
+        if (state.loading || state.recording) return;
         var btn = this, label = btn.querySelector("span");
         var oldLabel = label.textContent;
         btn.disabled = true;
         if (fullKey !== currentKey) label.textContent = "Preparing HD image…";
-        ensureFull().then(function () {
+        prepareFullForExport().then(function (ok) {
           btn.disabled = false;
           label.textContent = oldLabel;
+          if (!ok) { toast("The style changed — tap download again"); return; }
           artFull.toBlob(function (blob) {
             if (!blob) { toast("The download did not work. Please try again."); return; }
             downloadBlob(blob, fileStem() + ".png");
@@ -2147,48 +2807,41 @@
           "Download Video (" + videoExtFor(initialFormats[0]).toUpperCase() + ")";
       }
       function drawVideoFrame(vctx, W, H, ms) {
-        /* the identical reveal the screen plays, including the single
-           opening line: same timing, same bands, same zoom-out */
+        /* the identical reveal the screen plays: one big line first,
+           shrinking into its place while tiles of lines arrive from
+           above, below, left and right — same timing, same layout */
         vctx.fillStyle = bgColor();
         vctx.fillRect(0, 0, W, H);
-        var o = focalOrigin();
-        var ox = o.x / 100 * W, oy = o.y / 100 * H;
         if (ms >= REVEAL_MS) {
           vctx.drawImage(artFull, 0, 0, W, H);
         } else {
-          var centre = artFull.height * 0.42;
-          vctx.save();
-          vctx.translate(ox, oy);
-          var zs = zoomScaleAt(ms);
-          vctx.scale(zs, zs);
-          vctx.translate(-ox, -oy);
-          for (var i = 0; i < BAND_COUNT; i++) {
-            var y0 = Math.floor(i * artFull.height / BAND_COUNT);
-            var y1 = Math.floor((i + 1) * artFull.height / BAND_COUNT);
-            var mid = (y0 + y1) / 2;
-            var dist = Math.min(1, Math.abs(mid - centre) / (artFull.height * 0.58));
-            var sign = mid < centre ? -1 : 1;
-            var s = bandStateAt(ms, dist, sign);
-            if (s.opacity <= 0) continue;
-            var dy = y0 / artFull.height * H;
-            var dh = (y1 - y0) / artFull.height * H;
+          var layout = tileLayout();
+          for (var i = 0; i < layout.length; i++) {
+            var t = layout[i];
+            var st = tileStateAt(ms, t);
+            if (st.opacity <= 0) continue;
+            var dw = (t.x1 - t.x0) * W, dh = (t.y1 - t.y0) * H;
             vctx.save();
-            vctx.globalAlpha = s.opacity;
-            vctx.translate(W / 2, dy + dh / 2 + s.offset * H);
-            vctx.scale(s.scale, s.scale);
-            vctx.drawImage(artFull, 0, y0, artFull.width, y1 - y0, -W / 2, -dh / 2, W, dh);
+            vctx.globalAlpha = st.opacity;
+            vctx.translate(t.cx * W + st.dx * W, t.cy * H + st.dy * H);
+            vctx.scale(st.scale, st.scale);
+            vctx.drawImage(artFull,
+              t.x0 * artFull.width, t.y0 * artFull.height,
+              (t.x1 - t.x0) * artFull.width, (t.y1 - t.y0) * artFull.height,
+              -dw / 2, -dh / 2, dw, dh);
             vctx.restore();
           }
-          vctx.restore();
         }
         var hero = heroStateAt(ms);
         if (hero.opacity > 0.01 && ms < REVEAL_MS) {
           var cell = centreCell();
           var len = cell.phrase.length;
           var base = len <= 12 ? W * 0.105 : len <= 22 ? W * 0.078 : W * 0.058;
+          var hx = W / 2 + (cell.x / state.fullW - 0.5) * W * hero.shrinkF;
+          var hy = H / 2 + (cell.y / state.fullH - 0.5) * H * hero.shrinkF;
           vctx.save();
           vctx.globalAlpha = hero.opacity;
-          vctx.translate(W / 2, H / 2);
+          vctx.translate(hx, hy);
           vctx.scale(hero.scale, hero.scale);
           vctx.textAlign = "center";
           vctx.textBaseline = "middle";
@@ -2199,10 +2852,13 @@
           vctx.fillStyle = grad;
           vctx.font = "italic 800 " + Math.round(base) + "px 'Playfair Display','Hind Siliguri',serif";
           vctx.fillText(cell.phrase, 0, -base * 0.35, W * 0.92);
-          vctx.fillStyle = "#f2d492";
-          vctx.font = "800 " + Math.max(13, Math.round(W * 0.02)) + "px " + FONT_STACK;
-          try { vctx.letterSpacing = "5px"; } catch (e) {}
-          vctx.fillText(cell.lang.toUpperCase(), 0, base * 0.55);
+          if (hero.langOpacity > 0.01) {
+            vctx.globalAlpha = hero.opacity * hero.langOpacity;
+            vctx.fillStyle = "#f2d492";
+            vctx.font = "800 " + Math.max(13, Math.round(W * 0.02)) + "px " + FONT_STACK;
+            try { vctx.letterSpacing = "5px"; } catch (e) {}
+            vctx.fillText(cell.lang.toUpperCase(), 0, base * 0.55);
+          }
           vctx.restore();
         }
       }
@@ -2320,7 +2976,12 @@
         $("downloadBtn").disabled = true;
         $("replayBtn").disabled = true;
         if (fullKey !== currentKey) status.innerHTML = "Preparing your HD video…";
-        ensureFull().then(function () {
+        prepareFullForExport().then(function (ok) {
+          if (!ok) {
+            finishRecording(videoExtFor(formats[0]),
+              "<strong>The video could not be prepared.</strong> Please try again, or download the HD image instead.");
+            return;
+          }
           scrollStageThen(function () { startRecording(formats, 0); });
         });
       });
