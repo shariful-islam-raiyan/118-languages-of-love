@@ -1,0 +1,1873 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c060d" />
+    <link rel="icon" href="data:," />
+    <title>118 Languages of Love — Your Photo in “I Love You” Lines</title>
+    <meta name="description" content="Upload a photo and watch it reappear line by line in “I love you” written in 118 languages. Download it as an HD image or a video." />
+    <meta property="og:title" content="118 Languages of Love" />
+    <meta property="og:description" content="Your photo, written in thousands of tiny “I love you” lines from 118 languages." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c060d;
+        --bg-2: #1d0b1c;
+        --card: rgba(255, 246, 248, 0.045);
+        --card-solid: #1a101e;
+        --input: #150b19;
+        --ink: #fdf6f8;
+        --muted: #c9a7b8;
+        --faint: #9b7c8d;
+        --line: rgba(255, 143, 171, 0.20);
+        --line-gold: rgba(233, 196, 106, 0.34);
+        --rose: #ff5c85;
+        --rose-2: #ff8fab;
+        --rose-deep: #d81159;
+        --rose-soft: rgba(255, 92, 133, 0.14);
+        --gold: #e9c46a;
+        --gold-2: #f2d492;
+        --shadow: 0 30px 70px rgba(0, 0, 0, 0.58);
+        --shadow-sm: 0 12px 30px rgba(0, 0, 0, 0.42);
+        --glow: rgba(255, 92, 133, 0.34);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Manrope", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+        background:
+          radial-gradient(980px 520px at 8% -8%, rgba(216, 17, 89, 0.20), transparent 62%),
+          radial-gradient(820px 480px at 98% 0%, rgba(233, 196, 106, 0.10), transparent 55%),
+          radial-gradient(900px 700px at 50% 112%, var(--bg-2), transparent 68%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      ::selection { background: var(--rose-deep); color: #fff; }
+      button, input { font: inherit; }
+      button { cursor: pointer; min-height: 44px; }
+      button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      button:disabled { opacity: 0.55; cursor: wait; }
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 18px 16px 52px; position: relative; }
+
+      /* faint floating hearts, atmosphere only */
+      .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+      .hearts svg { position: absolute; color: var(--rose); opacity: 0.07; animation: floatUp 16s linear infinite; will-change: transform, opacity; }
+      @keyframes floatUp {
+        0% { transform: translateY(30px) rotate(-6deg) scale(0.92); opacity: 0; }
+        14% { opacity: 0.10; }
+        86% { opacity: 0.07; }
+        100% { transform: translateY(-72px) rotate(9deg) scale(1.05); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hearts svg { animation: none; }
+        html { scroll-behavior: auto; }
+        * { transition-duration: 0.01ms !important; }
+      }
+
+      /* ---------- hero ---------- */
+      header.hero { text-align: center; padding: 20px 6px 2px; position: relative; z-index: 1; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(21, 11, 25, 0.72); border: 1px solid var(--line-gold); color: var(--gold-2);
+        font-weight: 700; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+        padding: 8px 17px; border-radius: 999px; box-shadow: var(--shadow-sm);
+      }
+      .badge svg { width: 14px; height: 14px; color: var(--rose); }
+      .script-line {
+        font-family: "Great Vibes", cursive;
+        font-size: clamp(2.5rem, 7vw, 3.7rem); line-height: 1.05; margin: 12px 0 0;
+        background: linear-gradient(95deg, var(--rose-2), var(--rose), var(--gold));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 6vw, 3.55rem);
+        line-height: 1.12; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.01em;
+      }
+      h1 em {
+        font-style: italic;
+        background: linear-gradient(95deg, var(--rose-2), var(--rose), var(--gold));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .bangla-line {
+        font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+        font-size: clamp(1.15rem, 3.6vw, 1.5rem); font-weight: 600; color: var(--rose-2); margin: 2px 0 0;
+      }
+      .heart-divider { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 14px auto 0; max-width: 340px; color: var(--rose); }
+      .heart-divider::before, .heart-divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--line-gold)); }
+      .heart-divider::after { background: linear-gradient(90deg, var(--line-gold), transparent); }
+      .heart-divider svg { width: 16px; height: 16px; }
+      .sub { color: var(--muted); font-size: 1.04rem; max-width: 680px; margin: 13px auto 0; line-height: 1.62; }
+      .sub strong { color: var(--ink); }
+      .steps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 2px; }
+      .step {
+        display: inline-flex; align-items: center; gap: 8px; background: rgba(21, 11, 25, 0.66);
+        border: 1px solid var(--line); border-radius: 999px; padding: 6px 15px 6px 7px;
+        font-weight: 600; font-size: 0.92rem; color: var(--ink);
+      }
+      .step b {
+        width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none;
+        background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 0.83rem;
+        box-shadow: 0 5px 14px var(--glow);
+      }
+
+      /* ---------- upload ---------- */
+      .upload {
+        position: relative; z-index: 1; margin: 22px auto 0; max-width: 860px;
+        border-radius: 26px; padding: 2px;
+        background: linear-gradient(120deg, var(--rose-deep), var(--rose-2), var(--gold), var(--rose-deep));
+        box-shadow: var(--shadow);
+        transition: transform 0.18s ease;
+      }
+      .upload-inner {
+        border-radius: 24px; background: #150b19;
+        background-image: radial-gradient(460px 210px at 50% -60px, rgba(255, 92, 133, 0.20), transparent 70%);
+        padding: 26px 24px 22px; text-align: center;
+        transition: background-color 0.18s ease;
+      }
+      .upload.drag { transform: scale(1.015); }
+      .upload.drag .upload-inner { background-color: #2a1024; }
+      .heart-medallion {
+        width: 68px; height: 68px; margin: 0 auto; border-radius: 50%;
+        display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, var(--rose-deep), var(--rose));
+        box-shadow: 0 14px 34px var(--glow), inset 0 2px 6px rgba(255,255,255,0.4);
+        border: 1px solid var(--line-gold);
+      }
+      .heart-medallion svg { width: 32px; height: 32px; }
+      .upload h2 { margin: 13px 0 4px; font-size: 1.45rem; font-family: "Playfair Display", serif; }
+      .upload p { margin: 0 0 17px; color: var(--muted); line-height: 1.55; }
+      .btn {
+        border: 0; border-radius: 999px; padding: 13px 28px; font-weight: 800; font-size: 1rem;
+        display: inline-flex; align-items: center; gap: 9px; justify-content: center; text-align: center;
+        transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        min-height: 52px;
+      }
+      .btn:hover:not(:disabled) { transform: translateY(-1px); }
+      .btn:active:not(:disabled) { transform: scale(0.98); }
+      .btn-primary {
+        background: linear-gradient(95deg, var(--rose-deep), var(--rose), var(--rose-2));
+        color: #fff; box-shadow: 0 12px 30px var(--glow);
+      }
+      .btn-primary:hover:not(:disabled) { filter: brightness(1.09); }
+      .btn-gold {
+        background: linear-gradient(95deg, #b9822e, var(--gold), var(--gold-2));
+        color: #2a1802; box-shadow: 0 12px 30px rgba(233, 196, 106, 0.26);
+      }
+      .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+      .btn-ghost { background: rgba(255, 246, 248, 0.05); color: var(--ink); border: 1px solid var(--line); }
+      .btn-ghost:hover:not(:disabled) { border-color: var(--line-gold); color: var(--gold-2); }
+      .btn svg { width: 19px; height: 19px; flex: none; }
+      .privacy { display: flex; gap: 7px; align-items: center; justify-content: center; color: var(--faint); font-size: 0.89rem; margin: 15px 0 0 !important; flex-wrap: wrap; }
+      .privacy svg { width: 15px; height: 15px; flex: none; color: var(--gold); }
+
+      /* ---------- stage ---------- */
+      .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 26px; position: relative; z-index: 1; }
+      @media (min-width: 920px) { .stage { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 26px;
+        box-shadow: var(--shadow); padding: 18px; backdrop-filter: blur(8px);
+      }
+      .card h3 { margin: 0 0 13px; font-size: 1.16rem; font-family: "Playfair Display", serif; display: flex; align-items: center; gap: 8px; }
+      .card h3 svg { width: 19px; height: 19px; color: var(--rose); flex: none; }
+      .side { display: grid; gap: 18px; min-width: 0; }
+
+      .frame {
+        border-radius: 20px; padding: 3px;
+        background: linear-gradient(150deg, var(--gold), var(--rose-2), var(--rose-deep), var(--gold));
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 44px rgba(216, 17, 89, 0.16);
+      }
+      .art-scroll { border-radius: 17px; overflow: hidden; background: #0a0a0b; position: relative; }
+      .art-scroll.zoomed { overflow: auto; max-height: 80vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+      .art-inner { position: relative; width: 100%; }
+      .art-scroll.zoomed .art-inner { width: 280%; }
+      /* The reveal animates ONLY transform (scale) + clip-path on these
+         wrappers. The mosaic itself is pre-rendered once onto the canvas
+         and never redrawn per frame. */
+      .art-clip { position: relative; overflow: hidden; }
+      .art-zoom { transform-origin: 50% 50%; }
+      .art-zoom.animating { will-change: transform; }
+      #artCanvas { display: block; width: 100%; height: auto; max-width: 100%; cursor: crosshair; }
+      #origOverlay {
+        position: absolute; left: 0; top: 0; width: 100%; object-fit: fill;
+        clip-path: inset(0 100% 0 0); pointer-events: none;
+      }
+      .divider {
+        position: absolute; top: 0; width: 3px; background: var(--rose); z-index: 2;
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 0 18px var(--glow);
+        display: none; pointer-events: none;
+      }
+      .divider::after {
+        content: "♥"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 36px; height: 36px; border-radius: 50%; background: var(--rose-deep); color: #fff;
+        display: grid; place-items: center; font-size: 16px;
+        box-shadow: 0 6px 18px var(--glow);
+      }
+      .reveal-line {
+        position: absolute; left: 0; width: 100%; height: 3px; z-index: 2; pointer-events: none;
+        background: linear-gradient(90deg, transparent, var(--gold-2), var(--rose), var(--gold-2), transparent);
+        opacity: 0; transform: scaleX(0.35);
+      }
+      .reveal-heart {
+        position: absolute; left: 50%; z-index: 2; pointer-events: none; color: var(--rose);
+        width: 44px; height: 44px; opacity: 0;
+        transform: translate(-50%, -50%) scale(0.6);
+        filter: drop-shadow(0 6px 18px var(--glow));
+      }
+      .highlight {
+        position: absolute; z-index: 3; pointer-events: none; display: none;
+        border: 1.5px solid var(--gold); border-radius: 7px;
+        background: rgba(233, 196, 106, 0.20);
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.45), 0 0 22px rgba(233, 196, 106, 0.45);
+        transform: translate(-50%, -50%);
+      }
+      .demo-pill {
+        position: absolute; left: 12px; top: 12px; z-index: 4;
+        background: rgba(12, 6, 13, 0.82); color: #ffeef3; font-size: 0.82rem; font-weight: 600;
+        padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-gold);
+        backdrop-filter: blur(4px); max-width: calc(100% - 132px);
+      }
+      .zoom-btn {
+        position: absolute; right: 12px; top: 12px; z-index: 4; min-height: 42px;
+        border: 1px solid var(--line-gold); border-radius: 999px; padding: 9px 15px;
+        font-weight: 700; font-size: 0.88rem;
+        background: rgba(12, 6, 13, 0.82); color: #ffeef3;
+        display: inline-flex; gap: 6px; align-items: center; backdrop-filter: blur(4px);
+        transition: border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+      }
+      .zoom-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+      .zoom-btn:active { transform: scale(0.97); }
+      .zoom-btn svg { width: 16px; height: 16px; }
+      .progress-pill {
+        position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); z-index: 4;
+        background: rgba(12, 6, 13, 0.9); color: #ffeef3; font-weight: 600; font-size: 0.92rem;
+        padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-gold);
+        text-align: center; width: max-content; max-width: 94%; backdrop-filter: blur(4px);
+        box-shadow: 0 10px 26px rgba(0,0,0,0.4);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+      }
+      .progress-pill.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+      .progress-pill .pct { color: var(--gold-2); font-weight: 800; }
+      .stats { text-align: center; margin: 15px 4px 2px; font-weight: 600; line-height: 1.55; color: var(--muted); }
+      .stats .n { color: var(--gold-2); font-weight: 800; }
+      .hint { text-align: center; color: var(--muted); font-size: 0.93rem; margin: 5px 4px 0; line-height: 1.55; }
+      .hint strong { color: var(--rose-2); }
+
+      /* language tooltip */
+      .tooltip {
+        position: fixed; z-index: 60; min-width: 168px; max-width: min(280px, 86vw);
+        padding: 13px 16px 12px; border-radius: 17px;
+        background: rgba(24, 12, 22, 0.97); border: 1px solid var(--line-gold);
+        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.6);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transform: translateY(6px) scale(0.98);
+        transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+      }
+      .tooltip.on { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+      .tooltip.pinned { pointer-events: auto; }
+      .tt-lang {
+        font-size: 0.74rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+        color: var(--gold-2); margin: 0 22px 3px 0;
+      }
+      .tt-phrase {
+        font-family: "Playfair Display", "Hind Siliguri", serif;
+        font-size: 1.32rem; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: anywhere;
+      }
+      .tt-sub { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; line-height: 1.45; }
+      .tt-close {
+        position: absolute; top: 5px; right: 5px; width: 32px; height: 32px; min-height: 32px;
+        border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+        font-size: 1.05rem; line-height: 1; display: none; place-items: center;
+        transition: color 0.14s ease, background-color 0.14s ease;
+      }
+      .tooltip.pinned .tt-close { display: grid; }
+      .tt-close:hover { color: #fff; background: var(--rose-soft); }
+
+      .view-toggle { display: flex; background: rgba(21, 11, 25, 0.8); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin-bottom: 15px; }
+      .view-toggle button {
+        flex: 1; border: 0; background: transparent; color: var(--muted); font-weight: 700;
+        border-radius: 999px; padding: 9px 4px; min-height: 44px; font-size: 0.96rem; white-space: nowrap;
+        transition: color 0.14s ease, background-color 0.14s ease;
+      }
+      .view-toggle button:hover { color: var(--ink); }
+      .view-toggle button.active {
+        background: linear-gradient(95deg, var(--rose-deep), var(--rose)); color: #fff;
+        box-shadow: 0 6px 16px var(--glow);
+      }
+      .compare-range { width: 100%; accent-color: var(--rose); height: 40px; display: none; }
+      .compare-range.on { display: block; }
+
+      .orig-img {
+        width: 100%; border-radius: 17px; display: block; height: auto; max-height: 470px;
+        object-fit: cover; background: var(--card-solid); border: 1px solid var(--line);
+      }
+      .orig-cap { color: var(--muted); font-size: 0.92rem; margin: 10px 2px 0; text-align: center; line-height: 1.55; }
+      .orig-cap strong { color: var(--gold-2); }
+
+      .ctl-label {
+        font-weight: 800; margin: 18px 0 8px; font-size: 0.76rem;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint);
+      }
+      .ctl-label:first-of-type { margin-top: 2px; }
+      .seg { display: flex; gap: 8px; }
+      .seg button {
+        flex: 1 1 0; min-width: 0; border: 1.5px solid var(--line); background: var(--input); color: var(--ink);
+        border-radius: 15px; padding: 10px 4px; font-weight: 700; min-height: 50px; font-size: 0.95rem;
+        transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+      }
+      .seg button:hover { border-color: var(--line-gold); }
+      .seg button:active { transform: scale(0.98); }
+      .seg button.active {
+        border-color: transparent; color: #fff;
+        background: linear-gradient(120deg, var(--rose-deep), var(--rose));
+        box-shadow: 0 8px 20px var(--glow);
+      }
+      .name-input {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 15px; background: var(--input);
+        color: var(--ink); padding: 12px 15px; font-size: 1rem; min-height: 52px; outline: none;
+        transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .name-input::placeholder { color: var(--faint); }
+      .name-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.18); }
+      .actions { display: grid; gap: 10px; margin-top: 20px; }
+      .actions .btn { width: 100%; padding-left: 12px; padding-right: 12px; }
+      .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .video-status { color: var(--faint); font-size: 0.89rem; line-height: 1.55; margin: 2px 2px 0; text-align: center; }
+      .video-status strong { color: var(--gold-2); }
+
+      /* ---------- language wall ---------- */
+      .wall { margin-top: 42px; position: relative; z-index: 1; }
+      .wall .script-line { text-align: center; font-size: clamp(2rem, 6vw, 2.8rem); margin: 0; }
+      .wall h2 { text-align: center; font-family: "Playfair Display", serif; font-size: clamp(1.55rem, 4.5vw, 2.3rem); margin: 0 0 6px; }
+      .wall h2 em { color: var(--rose-2); font-style: italic; }
+      .wall p { text-align: center; color: var(--muted); margin: 0 auto 16px; max-width: 560px; line-height: 1.58; }
+      .search {
+        display: block; width: min(440px, 100%); margin: 0 auto 18px;
+        border: 1.5px solid var(--line); border-radius: 999px; background: var(--input); color: var(--ink);
+        padding: 12px 20px; font-size: 1rem; min-height: 52px; outline: none; text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .search::placeholder { color: var(--faint); }
+      .search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.18); }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+      .chip {
+        border: 1px solid var(--line); background: rgba(21, 11, 25, 0.78); color: var(--ink);
+        border-radius: 16px; padding: 9px 14px; text-align: center; min-height: 50px;
+        transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        max-width: 100%;
+      }
+      .chip:hover { border-color: var(--line-gold); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+      .chip:active { transform: scale(0.97); }
+      .chip .phrase { display: block; font-weight: 700; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+      .chip .lang { display: block; color: var(--faint); font-size: 0.77rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+      .chip.hide { display: none; }
+      .no-result { text-align: center; color: var(--muted); display: none; padding: 18px; }
+
+      footer { text-align: center; color: var(--muted); margin-top: 46px; font-size: 0.98rem; position: relative; z-index: 1; line-height: 1.65; }
+      footer .heart { color: var(--rose); }
+      footer .script-line { font-size: 2rem; margin: 0 0 2px; }
+      footer .bangla-foot {
+        font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+        color: var(--rose-2); font-weight: 600; margin: 0;
+      }
+      .developer {
+        margin: 16px auto 0; padding-top: 16px; max-width: 460px;
+        border-top: 1px solid var(--line);
+        font-size: 0.9rem; letter-spacing: 0.04em; color: var(--faint);
+      }
+      .developer-name {
+        display: block; width: fit-content; margin: 3px auto 0;
+        font-family: "Playfair Display", serif; font-weight: 700;
+        font-size: 1.22rem; letter-spacing: 0.01em;
+        background: linear-gradient(95deg, var(--gold-2), var(--gold), var(--rose-2));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        text-decoration: none;
+        border-bottom: 1px dashed var(--line-gold);
+        padding-bottom: 2px;
+        transition: border-color 0.14s ease, filter 0.14s ease;
+      }
+      .developer-name:hover { border-bottom: 1px solid var(--gold); filter: brightness(1.18); }
+      .developer-name:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
+      .social-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
+      .social-link {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+        padding: 9px 18px; border-radius: 999px;
+        border: 1px solid var(--line); background: rgba(21, 11, 25, 0.72);
+        color: var(--muted); font-weight: 700; font-size: 0.92rem; text-decoration: none;
+        transition: border-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+      }
+      .social-link svg { width: 17px; height: 17px; flex: none; }
+      .social-link:hover {
+        border-color: var(--line-gold); color: var(--gold-2);
+        transform: translateY(-1px); box-shadow: var(--shadow-sm);
+      }
+      .social-link:active { transform: scale(0.98); }
+      .social-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 80px); background: #241228; color: var(--ink);
+        border: 1px solid var(--line-gold);
+        padding: 12px 20px; border-radius: 999px; font-weight: 600; z-index: 70;
+        transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s; box-shadow: var(--shadow);
+        max-width: 92vw; text-align: center;
+        opacity: 0; visibility: hidden; pointer-events: none;
+      }
+      .toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+      /* ---------- mobile ---------- */
+      @media (max-width: 640px) {
+        .wrap { padding: 12px 12px 46px; }
+        header.hero { padding-top: 14px; }
+        .sub { font-size: 0.99rem; }
+        .steps { gap: 6px; }
+        .step { font-size: 0.87rem; padding: 5px 12px 5px 6px; }
+        .upload { margin-top: 18px; border-radius: 23px; }
+        .upload-inner { padding: 23px 15px 20px; border-radius: 21px; }
+        .heart-medallion { width: 60px; height: 60px; }
+        .upload h2 { font-size: 1.3rem; }
+        .upload .btn-primary { width: 100%; }
+        .stage { margin-top: 20px; gap: 14px; }
+        .card { padding: 13px; border-radius: 21px; }
+        .view-toggle button { font-size: 0.92rem; }
+        .demo-pill { font-size: 0.75rem; left: 9px; top: 9px; max-width: calc(100% - 118px); }
+        .zoom-btn { right: 9px; top: 9px; padding: 8px 12px; }
+        .stats { font-size: 0.93rem; }
+        .seg button { font-size: 0.9rem; padding: 10px 2px; }
+        .chip { padding: 8px 11px; border-radius: 14px; }
+        .chip .phrase { font-size: 0.95rem; }
+        .wall { margin-top: 34px; }
+      }
+      @media (max-width: 400px) {
+        .actions-row { grid-template-columns: 1fr; }
+        .view-toggle button { font-size: 0.86rem; }
+        .seg button { font-size: 0.86rem; }
+        .badge { font-size: 0.7rem; letter-spacing: 0.11em; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hearts" aria-hidden="true" id="hearts"></div>
+    <div class="wrap">
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span><span class="lang-count">118</span> languages · one heartbeat</span>
+        </span>
+        <p class="script-line">I love you</p>
+        <h1>Your photo, written in<br /><em>lines of love</em></h1>
+        <p class="bangla-line">আমি তোমাকে ভালোবাসি</p>
+        <div class="heart-divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <p class="sub">
+          Upload a photo and watch it reappear, line by line, in thousands of tiny
+          <strong>“I love you”</strong> phrases from <strong><span class="lang-count">118</span> languages</strong> —
+          beginning at the centre line and slowly zooming out until the whole portrait blooms.
+        </p>
+        <div class="steps">
+          <span class="step"><b>1</b> Upload your photo</span>
+          <span class="step"><b>2</b> Watch it bloom</span>
+          <span class="step"><b>3</b> Download &amp; send it with love</span>
+        </div>
+      </header>
+
+      <section class="upload" id="uploadZone" aria-label="Upload a photo">
+        <div class="upload-inner">
+          <div class="heart-medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <h2>Add your photo</h2>
+          <p>Tap the button, drag &amp; drop a photo here, or paste an image anywhere on this page.</p>
+          <button class="btn btn-primary" id="uploadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            Upload a photo
+          </button>
+          <input class="sr-only" type="file" id="fileInput" accept="image/*" aria-label="Choose a photo" />
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+            Your photo never leaves your device — everything happens in your browser.
+          </p>
+        </div>
+      </section>
+
+      <main class="stage">
+        <section class="card" aria-label="Your love portrait">
+          <div class="view-toggle" role="tablist" aria-label="Choose what to view">
+            <button type="button" data-view="art" class="active">Love Art</button>
+            <button type="button" data-view="compare">Compare</button>
+            <button type="button" data-view="original">Original</button>
+          </div>
+          <div class="frame">
+            <div class="art-scroll" id="artScroll">
+              <div class="art-inner" id="artInner">
+                <div class="art-clip" id="artClip">
+                  <div class="art-zoom" id="artZoom">
+                    <canvas id="artCanvas" width="800" height="1000" tabindex="0"
+                      aria-label="Your photo recreated from I love you lines in 118 languages. Hover, tap, or use the arrow keys to discover the language of any line."></canvas>
+                  </div>
+                </div>
+                <img id="origOverlay" alt="Your original photo" />
+                <div class="divider" id="divider"></div>
+                <div class="reveal-line" id="revealLine" aria-hidden="true"></div>
+                <svg class="reveal-heart" id="revealHeart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <div class="highlight" id="highlight" aria-hidden="true"></div>
+                <span class="demo-pill" id="demoPill">Demo portrait · Mim — upload your photo to make it yours</span>
+                <button class="zoom-btn" id="zoomBtn" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+                  <span>Zoom</span>
+                </button>
+                <div class="progress-pill" id="progressPill"><span id="progressText">Blooming from the centre line…</span> <span class="pct" id="progressPct">0%</span></div>
+              </div>
+            </div>
+          </div>
+          <input class="compare-range" id="compareRange" type="range" min="0" max="100" value="50" aria-label="Compare the original photo with the love art" />
+          <p class="stats"><span class="n" id="statLangs">—</span> languages &nbsp;•&nbsp; <span class="n" id="statLines">—</span> lines &nbsp;•&nbsp; <span class="n" id="statRes">HD</span></p>
+          <p class="hint"><strong>Hover or tap any line to see its language.</strong><br />Zoom in — or download the HD image — to read every phrase in fine detail.</p>
+        </section>
+
+        <div class="side">
+          <section class="card" aria-label="Original photo">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+              Original photo
+            </h3>
+            <img class="orig-img" id="origThumb" alt="Original photo" />
+            <p class="orig-cap" id="origCap">This is <strong>Mim</strong>, our demo portrait. Upload your own photo above and the artwork will be recreated from it.</p>
+          </section>
+
+          <section class="card" aria-label="Style your portrait">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Make it yours
+            </h3>
+
+            <p class="ctl-label">Colour style</p>
+            <div class="seg" id="styleSeg">
+              <button type="button" data-style="color">Colour</button>
+              <button type="button" data-style="rose">Rose</button>
+              <button type="button" data-style="mono" class="active">Black &amp; White</button>
+            </div>
+
+            <p class="ctl-label">Background</p>
+            <div class="seg" id="bgSeg">
+              <button type="button" data-bg="dark" class="active">Dark</button>
+              <button type="button" data-bg="light">Light</button>
+            </div>
+
+            <p class="ctl-label">Detail</p>
+            <div class="seg" id="detailSeg">
+              <button type="button" data-detail="classic">Classic</button>
+              <button type="button" data-detail="hd" class="active">HD Detail</button>
+              <button type="button" data-detail="ultra">Ultra HD</button>
+            </div>
+
+            <p class="ctl-label"><label for="nameInput">Who is it for? Add a name (optional)</label></p>
+            <input class="name-input" id="nameInput" type="text" maxlength="24" value="Mim" placeholder="e.g. Mim" autocomplete="off" />
+
+            <div class="actions">
+              <button class="btn btn-primary" id="downloadBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+                <span>Download HD Image (PNG)</span>
+              </button>
+              <button class="btn btn-gold" id="videoBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+                <span id="videoBtnLabel">Download Video</span>
+              </button>
+              <p class="video-status" id="videoStatus" aria-live="polite">The video captures the full centre-line reveal, with a moment at the end to admire the finished portrait.</p>
+              <div class="actions-row">
+                <button class="btn btn-ghost" id="replayBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/></svg>
+                  Replay animation
+                </button>
+                <button class="btn btn-ghost" id="newPhotoBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+                  New photo
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <section class="wall" aria-label="All 118 languages">
+        <p class="script-line">in every language</p>
+        <h2>“I love you” in <em><span class="lang-count">118</span> languages</em></h2>
+        <p>Every line of your portrait comes from this list. Tap any phrase to copy it.</p>
+        <input class="search" id="langSearch" type="search" placeholder="Search a language… e.g. Bangla, Spanish" aria-label="Search a language" />
+        <div class="chips" id="chips"></div>
+        <p class="no-result" id="noResult">No language found with that name.</p>
+      </section>
+
+      <footer>
+        <p class="script-line">with love</p>
+        <p class="bangla-foot">ভালোবাসা দিয়ে তৈরি</p>
+        <p>Made to be sent to someone you love <span class="heart">♥</span></p>
+        <p class="developer">Developed by<a class="developer-name" href="https://www.facebook.com/shariful.islam.raiyan" target="_blank" rel="noopener noreferrer">Shariful Islam Raiyan</a></p>
+        <nav class="social-links" aria-label="Developer profiles">
+          <a class="social-link" href="https://www.facebook.com/shariful.islam.raiyan" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </a>
+          <a class="social-link" href="https://github.com/shariful-islam-raiyan" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </a>
+        </nav>
+      </footer>
+    </div>
+
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite">
+      <button class="tt-close" id="ttClose" type="button" aria-label="Close language tooltip">×</button>
+      <p class="tt-lang" id="ttLang"></p>
+      <p class="tt-phrase" id="ttPhrase"></p>
+      <p class="tt-sub" id="ttSub"></p>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      /* ---------- "I love you" in 118 languages ---------- */
+      var LANGS = [
+        ["Bangla", "আমি তোমাকে ভালোবাসি"],
+        ["English", "I love you"],
+        ["Hindi", "तुमसे प्यार है"],
+        ["Urdu", "تم سے محبت ہے"],
+        ["Arabic", "أحبك"],
+        ["Spanish", "Te amo"],
+        ["French", "Je t'aime"],
+        ["German", "Ich liebe dich"],
+        ["Italian", "Ti amo"],
+        ["Portuguese", "Eu te amo"],
+        ["Russian", "Я тебя люблю"],
+        ["Japanese", "愛してる"],
+        ["Korean", "사랑해요"],
+        ["Chinese", "我爱你"],
+        ["Afrikaans", "Ek het jou lief"],
+        ["Albanian", "Të dua"],
+        ["Amharic", "እወድሃለሁ"],
+        ["Armenian", "Քեզ սիրում եմ"],
+        ["Assamese", "তোমাক ভাল পাওঁ"],
+        ["Azerbaijani", "Səni sevirəm"],
+        ["Basque", "Maite zaitut"],
+        ["Belarusian", "Я цябе кахаю"],
+        ["Bosnian", "Volim te"],
+        ["Bulgarian", "Обичам те"],
+        ["Burmese", "မင်းကိုချစ်တယ်"],
+        ["Catalan", "T'estimo"],
+        ["Cebuano", "Gihigugma tika"],
+        ["Chichewa", "Ndimakukonda"],
+        ["Corsican", "T'amu"],
+        ["Croatian", "Volim te"],
+        ["Czech", "Miluji tě"],
+        ["Danish", "Jeg elsker dig"],
+        ["Dutch", "Ik hou van je"],
+        ["Esperanto", "Mi amas vin"],
+        ["Estonian", "Ma armastan sind"],
+        ["Filipino", "Mahal kita"],
+        ["Finnish", "Rakastan sinua"],
+        ["Frisian", "Ik hâld fan dy"],
+        ["Galician", "Quérote"],
+        ["Georgian", "მიყვარხარ"],
+        ["Greek", "Σ' αγαπώ"],
+        ["Gujarati", "હું તને પ્રેમ કરું"],
+        ["Haitian Creole", "Mwen renmen ou"],
+        ["Hausa", "Ina son ka"],
+        ["Hawaiian", "Aloha wau iā ʻoe"],
+        ["Hebrew", "אני אוהב אותך"],
+        ["Hmong", "Kuv hlub koj"],
+        ["Hungarian", "Szeretlek"],
+        ["Icelandic", "Ég elska þig"],
+        ["Igbo", "A hụrụ m gị n'anya"],
+        ["Indonesian", "Aku cinta kamu"],
+        ["Irish", "Tá grá agam duit"],
+        ["Javanese", "Aku tresna kowe"],
+        ["Kannada", "ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+        ["Kazakh", "Сені жақсы көремін"],
+        ["Khmer", "ខ្ញុំស្រលាញ់អ្នក"],
+        ["Kurdish", "Ez ji te hez dikim"],
+        ["Kyrgyz", "Сени сүйөм"],
+        ["Lao", "ຂ້ອຍຮັກເຈົ້າ"],
+        ["Latin", "Te amo"],
+        ["Latvian", "Es tevi mīlu"],
+        ["Lithuanian", "Aš tave myliu"],
+        ["Luxembourgish", "Ech hunn dech gär"],
+        ["Macedonian", "Те сакам"],
+        ["Malagasy", "Tiako ianao"],
+        ["Malay", "Saya cinta awak"],
+        ["Malayalam", "നിന്നെ സ്നേഹിക്കുന്നു"],
+        ["Maltese", "Inħobbok"],
+        ["Maori", "E aroha ana ahau ki a koe"],
+        ["Marathi", "तुझ्यावर प्रेम करतो"],
+        ["Mongolian", "Би чамд хайртай"],
+        ["Nepali", "तिमीलाई माया गर्छु"],
+        ["Norwegian", "Jeg elsker deg"],
+        ["Odia", "ତୁମକୁ ଭଲପାଏ"],
+        ["Pashto", "تا سره مینه لرم"],
+        ["Persian", "دوستت دارم"],
+        ["Polish", "Kocham cię"],
+        ["Punjabi", "ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+        ["Romanian", "Te iubesc"],
+        ["Samoan", "Ou te alofa ia te oe"],
+        ["Scots Gaelic", "Tha gaol agam ort"],
+        ["Serbian", "Волим те"],
+        ["Sesotho", "Ke a u rata"],
+        ["Shona", "Ndinokuda"],
+        ["Sindhi", "تو سان پيار ڪريان ٿو"],
+        ["Sinhala", "ඔයාට ආදරෙයි"],
+        ["Slovak", "Ľúbim ťa"],
+        ["Slovenian", "Ljubim te"],
+        ["Somali", "Waan ku jeclahay"],
+        ["Sundanese", "Kuring bogoh ka anjeun"],
+        ["Swahili", "Nakupenda"],
+        ["Swedish", "Jag älskar dig"],
+        ["Tajik", "Туро дӯст медорам"],
+        ["Tamil", "உன்னைக் காதலிக்கிறேன்"],
+        ["Tatar", "Мин сине яратам"],
+        ["Telugu", "నిన్ను ప్రేమిస్తున్నాను"],
+        ["Thai", "ฉันรักคุณ"],
+        ["Turkish", "Seni seviyorum"],
+        ["Turkmen", "Men seni söýýärin"],
+        ["Ukrainian", "Я тебе кохаю"],
+        ["Uyghur", "سېنى ياخشى كۆرىمەن"],
+        ["Uzbek", "Men seni sevaman"],
+        ["Vietnamese", "Anh yêu em"],
+        ["Welsh", "Rwy'n dy garu di"],
+        ["Xhosa", "Ndiyakuthanda"],
+        ["Yiddish", "איך האָב דיך ליב"],
+        ["Yoruba", "Mo nífẹ̀ẹ́ rẹ"],
+        ["Zulu", "Ngiyakuthanda"],
+        ["Breton", "Da garout a ran"],
+        ["Dhivehi", "އަހަރެން ތިބާއަށް ލޯބިވަން"],
+        ["Konkani", "Hanv tuka mog korta"],
+        ["Occitan", "T'aimi"],
+        ["Tibetan", "ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད"],
+        ["Sanskrit", "त्वयि स्निह्यामि"],
+        ["Quechua", "Kuyayki"],
+        ["Guarani", "Rohayhu"],
+        ["Tswana", "Ke a go rata"],
+        ["Kinyarwanda", "Ndagukunda"]
+      ];
+
+      var $ = function (id) { return document.getElementById(id); };
+      var canvas = $("artCanvas"), ctx = canvas.getContext("2d");
+      /* The full HD mosaic is pre-rendered ONCE onto this offscreen
+         canvas. The screen reveal then animates only transform +
+         clip-path (compositor-friendly), the PNG downloads from here,
+         and the video recorder draws this canvas each frame with the
+         same transform — thousands of text lines are never redrawn
+         per frame. */
+      var artFull = document.createElement("canvas");
+      var fctx = artFull.getContext("2d");
+      var state = {
+        img: null, imgId: 0, isDemo: true,
+        style: "mono",            /* black & white by default */
+        bg: "dark",               /* dark background by default */
+        detail: "hd", name: "Mim", nameTouched: false,
+        view: "art", compare: 50,
+        cells: [], cols: 0, rows: 0, cellW: 0, cellH: 0, imgH: 0,
+        animating: false, recording: false, overlayKey: ""
+      };
+      var DETAILS = {
+        classic: { cols: 42, targetW: 2100, cellH: 13 },
+        hd:      { cols: 58, targetW: 2640, cellH: 11 },
+        ultra:   { cols: 74, targetW: 3300, cellH: 9.5 }
+      };
+      var FONT_STACK = '"Manrope","Hind Siliguri","Noto Sans Bengali","Noto Sans",system-ui,sans-serif';
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var REVEAL_MS = 4000, VIDEO_HOLD_MS = 1300;
+      /* Shared keyframes for the centre-line reveal, used by both the
+         on-screen WAAPI animation and the video recorder so they match. */
+      var REVEAL_KEYS = [
+        { o: 0,    scale: 3.4,   band: 0.045 },
+        { o: 0.55, scale: 1.38,  band: 0.58 },
+        { o: 0.86, scale: 1.015, band: 0.93 },
+        { o: 1,    scale: 1,     band: 1 }
+      ];
+      var REVEAL_EASING = "cubic-bezier(0.22, 0.61, 0.36, 1)"; /* easeOutCubic */
+
+      function effectiveDetail() {
+        var d = DETAILS[state.detail];
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                   (navigator.deviceMemory && navigator.deviceMemory <= 3);
+        var cols = d.cols, cellH = d.cellH;
+        if (weak) { cols = Math.round(cols * 0.82); cellH = cellH * 1.14; }
+        return { cols: cols, cellW: d.targetW / cols, cellH: cellH, targetW: d.targetW };
+      }
+
+      /* ---------- small helpers ---------- */
+      function toast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.add("on");
+        clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2600);
+      }
+      function seeded(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2;
+        if (mx !== mn) {
+          var d = mx - mn;
+          s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+          if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0));
+          else if (mx === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+        }
+        return [h, s, l];
+      }
+      var ROSE_STOPS = [[0, 74, 14, 36], [0.32, 164, 19, 60], [0.55, 255, 77, 109], [0.78, 255, 143, 163], [1, 255, 240, 243]];
+      function roseColor(t) {
+        t = clamp01(t);
+        for (var i = 1; i < ROSE_STOPS.length; i++) {
+          if (t <= ROSE_STOPS[i][0]) {
+            var a = ROSE_STOPS[i - 1], b = ROSE_STOPS[i], f = (t - a[0]) / (b[0] - a[0]);
+            return "rgb(" + Math.round(a[1] + (b[1] - a[1]) * f) + "," +
+                   Math.round(a[2] + (b[2] - a[2]) * f) + "," +
+                   Math.round(a[3] + (b[3] - a[3]) * f) + ")";
+          }
+        }
+        return "rgb(255,240,243)";
+      }
+      /* localDelta = how different this cell is from its neighbours, so
+         fine detail (eyes, nose, lips) keeps its contrast. */
+      function cellColor(r, g, b, edge, localDelta) {
+        edge = edge || 0;
+        var hsl = rgbToHsl(r, g, b), h = hsl[0], s = hsl[1];
+        var l = clamp01(hsl[2] + localDelta * 0.42);
+        var lum = clamp01((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 + localDelta * 0.42);
+        if (state.style === "rose") {
+          var t = state.bg === "light" ? lum * (1 - edge * 0.55) : Math.min(1, (0.12 + lum * 0.95) * (1 - edge * 0.4));
+          return roseColor(t);
+        }
+        if (state.style === "mono") {
+          /* pure black & white, no colour tint; shadows are lifted on
+             the dark background so dark hair and skies still read */
+          var ml = (state.bg === "light" ? l * (0.70 + 0.30 * l * l) : 0.22 + Math.pow(l, 0.8) * 0.78) * (1 - edge * 0.55);
+          return "hsl(0,0%," + Math.round(clamp01(ml) * 100) + "%)";
+        }
+        s = Math.min(1, s * 1.27 + 0.03);
+        var nl = (state.bg === "light" ? l * (0.70 + 0.30 * l * l) : 0.16 + l * 0.84) * (1 - edge * 0.55);
+        return "hsl(" + Math.round(h) + "," + Math.round(s * 100) + "%," + Math.round(clamp01(nl) * 100) + "%)";
+      }
+
+      /* Short phrases ("Te amo") repeat with a heart so every cell carries
+         the same ink density — otherwise the face would look patchy. */
+      var textCache = {};
+      function cellText(phrase, cellW, cellH) {
+        var key = phrase + "|" + Math.round(cellW) + "|" + cellH.toFixed(1);
+        if (textCache[key]) return textCache[key];
+        fctx.font = "700 100px " + FONT_STACK;
+        var w100 = Math.max(10, fctx.measureText(phrase).width);
+        var sep = " ♥ ";
+        var sepW = fctx.measureText(sep).width;
+        var target = cellH * 0.98;
+        var reps = Math.max(1, Math.min(4, Math.round((cellW * 1.06) / (w100 * target / 100))));
+        var text = phrase;
+        for (var i = 1; i < reps; i++) text += sep + phrase;
+        var totalW = w100 * reps + sepW * (reps - 1);
+        var size = Math.min(cellH * 1.02, (cellW * 1.12) / totalW * 100);
+        var out = { text: text, size: Math.max(4.5, size) };
+        textCache[key] = out;
+        return out;
+      }
+
+      /* ---------- build the mosaic cells from the photo ---------- */
+      function buildCells() {
+        var img = state.img; if (!img) return false;
+        var d = effectiveDetail();
+        var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+        var aspect = sh / sw;
+        var sx = 0, sy = 0, cw = sw, ch = sh;
+        if (aspect > 1.9) { ch = Math.round(sw * 1.9); sy = Math.round((sh - ch) / 2); }
+        if (aspect < 0.5) { cw = Math.round(sh / 0.5); sx = Math.round((sw - cw) / 2); }
+        var W = d.targetW;
+        var imgH = Math.round(W * (ch / cw));
+        var rows = Math.max(10, Math.round(imgH / d.cellH));
+        imgH = Math.round(rows * d.cellH);
+        var bandH = state.name ? 132 : 0;
+        canvas.width = W; canvas.height = imgH + bandH;
+        artFull.width = W; artFull.height = imgH + bandH;
+        state.cols = d.cols; state.rows = rows;
+        state.cellW = d.cellW; state.cellH = d.cellH; state.imgH = imgH;
+
+        /* downscale in steps so sampled colours stay true */
+        var cur = document.createElement("canvas");
+        cur.width = cw; cur.height = ch;
+        var cctx = cur.getContext("2d");
+        cctx.drawImage(img, sx, sy, cw, ch, 0, 0, cw, ch);
+        while (cur.width > d.cols * 2 || cur.height > rows * 2) {
+          var nw = Math.max(d.cols, Math.round(cur.width / 2));
+          var nh = Math.max(rows, Math.round(cur.height / 2));
+          var nxt = document.createElement("canvas");
+          nxt.width = nw; nxt.height = nh;
+          var nctx = nxt.getContext("2d");
+          nctx.imageSmoothingEnabled = true; nctx.imageSmoothingQuality = "high";
+          nctx.drawImage(cur, 0, 0, nw, nh);
+          cur = nxt;
+        }
+        var sample = document.createElement("canvas");
+        sample.width = d.cols; sample.height = rows;
+        var sctx = sample.getContext("2d");
+        sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
+        sctx.drawImage(cur, 0, 0, d.cols, rows);
+        var data;
+        try {
+          data = sctx.getImageData(0, 0, d.cols, rows).data;
+        } catch (e) {
+          return false;
+        }
+
+        var lumGrid = new Float32Array(d.cols * rows);
+        for (var li = 0; li < d.cols * rows; li++) {
+          lumGrid[li] = (0.2126 * data[li * 4] + 0.7152 * data[li * 4 + 1] + 0.0722 * data[li * 4 + 2]) / 255;
+        }
+        function neighbourhood(col, row) {
+          var c = lumGrid[row * d.cols + col], sum = 0, n = 0;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              var x = col + dx, y = row + dy;
+              if (x < 0 || y < 0 || x >= d.cols || y >= rows) continue;
+              sum += lumGrid[y * d.cols + x]; n++;
+            }
+          }
+          return n ? sum / n : c;
+        }
+        var rand = seeded(20261225);
+        var cells = [], prev = -1;
+        for (var row = 0; row < rows; row++) {
+          for (var col = 0; col < d.cols; col++) {
+            var i = (row * d.cols + col) * 4;
+            var r = data[i], g = data[i + 1], b = data[i + 2];
+            var idx = Math.floor(rand() * LANGS.length);
+            if (idx === prev) idx = (idx + 1) % LANGS.length;
+            prev = idx;
+            var lum = lumGrid[row * d.cols + col];
+            var mean = neighbourhood(col, row);
+            var diff = mean - lum;
+            var edge = diff > 0.03 ? Math.min(0.9, diff * 3.8) : 0;
+            var ct = cellText(LANGS[idx][1], d.cellW, d.cellH);
+            /* per-phrase metadata powers the hover/tap language tooltip */
+            cells.push({
+              x: col * d.cellW + d.cellW / 2,
+              y: row * d.cellH + d.cellH / 2,
+              col: col, row: row,
+              lang: LANGS[idx][0],
+              phrase: LANGS[idx][1],
+              text: ct.text,
+              color: cellColor(r, g, b, edge, lum - mean),
+              size: ct.size,
+              weight: lum < 0.78 ? 700 : 600
+            });
+          }
+        }
+        state.cells = cells;
+        $("statLangs").textContent = LANGS.length;
+        $("statLines").textContent = cells.length.toLocaleString("en-US");
+        $("statRes").textContent = W + "×" + (imgH + bandH) + "px HD";
+
+        /* compare overlay uses the same crop, so original and art align */
+        var ov = $("origOverlay");
+        ov.style.height = (imgH / canvas.height * 100) + "%";
+        var key = state.imgId + ":" + sx + "," + sy + "," + cw + "," + ch;
+        if (key !== state.overlayKey) {
+          state.overlayKey = key;
+          try {
+            var oc = document.createElement("canvas");
+            var os = Math.min(1, 1400 / cw);
+            oc.width = Math.max(1, Math.round(cw * os));
+            oc.height = Math.max(1, Math.round(ch * os));
+            var octx = oc.getContext("2d");
+            octx.fillStyle = "#ffffff"; octx.fillRect(0, 0, oc.width, oc.height);
+            octx.drawImage(img, sx, sy, cw, ch, 0, 0, oc.width, oc.height);
+            ov.src = oc.toDataURL("image/jpeg", 0.88);
+          } catch (e) { /* the artwork still works without the overlay */ }
+        }
+        renderFull();
+        applyView();
+        return true;
+      }
+
+      function bgColor() {
+        if (state.bg === "light") return "#fffaf7";
+        return state.style === "mono" ? "#0a0a0b" : "#1c0a14";
+      }
+      function renderFull() {
+        fctx.fillStyle = bgColor();
+        fctx.fillRect(0, 0, artFull.width, artFull.height);
+        fctx.textAlign = "center";
+        fctx.textBaseline = "middle";
+        var lastFont = "";
+        for (var i = 0; i < state.cells.length; i++) {
+          var c = state.cells[i];
+          var font = c.weight + " " + c.size.toFixed(1) + "px " + FONT_STACK;
+          if (font !== lastFont) { fctx.font = font; lastFont = font; }
+          fctx.fillStyle = c.color;
+          fctx.fillText(c.text, c.x, c.y + c.size * 0.04);
+        }
+        drawNameBand();
+      }
+      function drawNameBand() {
+        if (!state.name) return;
+        var y0 = state.imgH, W = artFull.width;
+        var mono = state.style === "mono";
+        fctx.textAlign = "center";
+        fctx.fillStyle = mono
+          ? (state.bg === "light" ? "#171717" : "#f5f5f5")
+          : (state.bg === "light" ? "#c2185b" : "#ff85a1");
+        fctx.font = "72px 'Great Vibes', cursive";
+        fctx.textBaseline = "middle";
+        fctx.fillText("For " + state.name, W / 2, y0 + 50);
+        fctx.fillStyle = mono
+          ? (state.bg === "light" ? "#6b6b6b" : "#a8a8a8")
+          : (state.bg === "light" ? "#8a5568" : "#d3a3b4");
+        fctx.font = "600 21px " + FONT_STACK;
+        try { fctx.letterSpacing = "6px"; } catch (e) {}
+        fctx.fillText("I LOVE YOU IN " + LANGS.length + " LANGUAGES", W / 2, y0 + 104);
+        try { fctx.letterSpacing = "0px"; } catch (e) {}
+      }
+
+      /* ---------- smooth centre-line reveal (transform + clip only) ---------- */
+      var activeAnims = [];
+      var stageVisible = true;
+      function cancelReveal() {
+        activeAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+        activeAnims = [];
+        state.animating = false;
+        $("artZoom").classList.remove("animating");
+        $("artZoom").style.transform = "";
+        $("artClip").style.clipPath = "";
+        $("revealLine").style.opacity = "0";
+        $("revealHeart").style.opacity = "0";
+        $("progressPill").classList.remove("on");
+      }
+      function drawAll() {
+        cancelReveal();
+        ctx.fillStyle = bgColor();
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(artFull, 0, 0);
+      }
+      function syncAnimPlayback() {
+        var shouldPlay = !document.hidden && stageVisible;
+        activeAnims.forEach(function (a) {
+          try { if (shouldPlay) a.play(); else a.pause(); } catch (e) {}
+        });
+      }
+      document.addEventListener("visibilitychange", syncAnimPlayback);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          stageVisible = entries[0].isIntersecting;
+          syncAnimPlayback();
+        }, { threshold: 0.02 }).observe($("artScroll"));
+      }
+
+      function animate(showProgress) {
+        cancelReveal();
+        hideTip(true);
+        /* the finished mosaic sits on the display canvas; only the
+           wrapper's transform and clip-path move from here */
+        ctx.fillStyle = bgColor();
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(artFull, 0, 0);
+        if (reduced || !state.cells.length || !document.body.animate) return;
+
+        var cyPct = (state.imgH / 2) / canvas.height * 100;
+        var zoomEl = $("artZoom"), clipEl = $("artClip");
+        var lineEl = $("revealLine"), heartEl = $("revealHeart");
+        zoomEl.style.transformOrigin = "50% " + cyPct + "%";
+        lineEl.style.top = "calc(" + cyPct + "% - 1px)";
+        heartEl.style.top = cyPct + "%";
+        zoomEl.classList.add("animating");
+        state.animating = true;
+
+        var zoomFrames = REVEAL_KEYS.map(function (k) {
+          return { offset: k.o, transform: "scale(" + k.scale + ")", easing: REVEAL_EASING };
+        });
+        var clipFrames = REVEAL_KEYS.map(function (k) {
+          var top = Math.max(0, cyPct - k.band * 50);
+          var bottom = Math.max(0, 100 - cyPct - k.band * 50);
+          return { offset: k.o, clipPath: "inset(" + top + "% 0% " + bottom + "% 0%)", easing: REVEAL_EASING };
+        });
+        var opts = { duration: REVEAL_MS, fill: "forwards" };
+        var aZoom = zoomEl.animate(zoomFrames, opts);
+        var aClip = clipEl.animate(clipFrames, opts);
+        var aLine = lineEl.animate([
+          { offset: 0, opacity: 0.95, transform: "scaleX(0.35)", easing: REVEAL_EASING },
+          { offset: 0.55, opacity: 0.55, transform: "scaleX(0.8)", easing: REVEAL_EASING },
+          { offset: 1, opacity: 0, transform: "scaleX(1)" }
+        ], opts);
+        var aHeart = heartEl.animate([
+          { offset: 0, opacity: 1, transform: "translate(-50%, -50%) scale(0.65)", easing: REVEAL_EASING },
+          { offset: 0.4, opacity: 0.9, transform: "translate(-50%, -50%) scale(1.05)", easing: REVEAL_EASING },
+          { offset: 1, opacity: 0, transform: "translate(-50%, -50%) scale(1.35)" }
+        ], opts);
+        activeAnims = [aZoom, aClip, aLine, aHeart];
+        syncAnimPlayback();
+
+        var pill = $("progressPill"), pct = $("progressPct");
+        if (showProgress !== false) {
+          $("progressText").textContent = "Blooming from the centre line…";
+          pill.classList.add("on");
+          (function tick() {
+            if (!state.animating) return;
+            var t = aZoom.currentTime == null ? REVEAL_MS : aZoom.currentTime;
+            pct.textContent = Math.min(100, Math.round(t / REVEAL_MS * 100)) + "%";
+            if (t < REVEAL_MS) requestAnimationFrame(tick);
+          })();
+        }
+        aZoom.finished.then(function () {
+          if (activeAnims.indexOf(aZoom) === -1) return;
+          cancelReveal();
+        }).catch(function () { /* cancelled by a newer render */ });
+      }
+      function render(animateIt) {
+        if (!buildCells()) { toast("That photo could not be read. Please try another one."); return; }
+        if (animateIt) animate(); else drawAll();
+      }
+
+      /* ---------- hover / tap a line to see its language ---------- */
+      var tip = $("tooltip"), highlightEl = $("highlight");
+      var tipState = { pinned: false, pinnedByTouch: false, index: -1, raf: 0, pending: null };
+      var lastPointerType = "mouse";
+
+      function cellAt(clientX, clientY) {
+        if (state.view !== "art" || state.animating || state.recording || !state.cells.length) return null;
+        var rect = $("artInner").getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        /* the rect already accounts for display scaling and the zoomed
+           (280%-wide, scrollable) layout, so this maps straight back
+           to mosaic coordinates; row/column lookup is O(1) */
+        var x = (clientX - rect.left) / rect.width * canvas.width;
+        var y = (clientY - rect.top) / rect.height * canvas.height;
+        if (x < 0 || y < 0 || x >= canvas.width || y >= state.imgH) return null;
+        var col = Math.min(state.cols - 1, Math.floor(x / state.cellW));
+        var row = Math.min(state.rows - 1, Math.floor(y / state.cellH));
+        var index = row * state.cols + col;
+        return { cell: state.cells[index], index: index };
+      }
+      function placeTip(clientX, clientY) {
+        var w = tip.offsetWidth, h = tip.offsetHeight;
+        var left = clientX + 18, top = clientY + 20;
+        if (left + w > window.innerWidth - 10) left = clientX - w - 18;
+        if (top + h > window.innerHeight - 10) top = clientY - h - 18;
+        tip.style.left = Math.max(10, Math.min(left, window.innerWidth - w - 10)) + "px";
+        tip.style.top = Math.max(10, Math.min(top, window.innerHeight - h - 10)) + "px";
+      }
+      function showTip(cell, index, clientX, clientY, pinned, byTouch) {
+        tipState.index = index;
+        tipState.pinned = !!pinned;
+        tipState.pinnedByTouch = !!byTouch;
+        $("ttLang").textContent = cell.lang;
+        $("ttPhrase").textContent = cell.phrase;
+        $("ttSub").textContent = "“I love you” in " + cell.lang;
+        highlightEl.style.display = "block";
+        highlightEl.style.left = (cell.x / canvas.width * 100) + "%";
+        highlightEl.style.top = (cell.y / canvas.height * 100) + "%";
+        highlightEl.style.width = (state.cellW / canvas.width * 100) + "%";
+        highlightEl.style.height = (state.cellH / canvas.height * 100) + "%";
+        highlightEl.style.minWidth = "46px";
+        highlightEl.style.minHeight = "17px";
+        tip.classList.add("on");
+        tip.classList.toggle("pinned", !!pinned);
+        placeTip(clientX, clientY);
+      }
+      function hideTip(force) {
+        if (tipState.pinned && !force) return;
+        tipState.pinned = false;
+        tipState.pinnedByTouch = false;
+        tipState.index = -1;
+        tip.classList.remove("on", "pinned");
+        highlightEl.style.display = "none";
+      }
+      $("artInner").addEventListener("pointermove", function (e) {
+        lastPointerType = e.pointerType || "mouse";
+        if (e.pointerType === "touch") return;
+        if (tipState.pinned && tipState.pinnedByTouch) return;
+        tipState.pending = { x: e.clientX, y: e.clientY };
+        if (tipState.raf) return;
+        tipState.raf = requestAnimationFrame(function () {
+          tipState.raf = 0;
+          var p = tipState.pending; if (!p) return;
+          var hit = cellAt(p.x, p.y);
+          if (!hit) { hideTip(true); return; }
+          if (hit.index !== tipState.index || tipState.pinned) {
+            showTip(hit.cell, hit.index, p.x, p.y, false, false);
+          } else {
+            placeTip(p.x, p.y);
+          }
+        });
+      });
+      $("artInner").addEventListener("pointerdown", function (e) {
+        lastPointerType = e.pointerType || "mouse";
+      });
+      $("artInner").addEventListener("pointerleave", function () {
+        if (!tipState.pinnedByTouch) hideTip(true);
+      });
+      $("artInner").addEventListener("click", function (e) {
+        if (state.view !== "art") return;
+        if (e.target.closest && e.target.closest(".zoom-btn")) return;
+        var hit = cellAt(e.clientX, e.clientY);
+        if (!hit) { hideTip(true); return; }
+        showTip(hit.cell, hit.index, e.clientX, e.clientY, true, lastPointerType !== "mouse");
+      });
+      document.addEventListener("click", function (e) {
+        if (!tipState.pinned) return;
+        if (e.target.closest && (e.target.closest("#artInner") || e.target.closest("#tooltip"))) return;
+        hideTip(true);
+      });
+      $("ttClose").addEventListener("click", function (e) {
+        e.stopPropagation();
+        hideTip(true);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") hideTip(true);
+      });
+      var scrollRaf = 0;
+      function onScrollOrResize() {
+        if (!tipState.pinned || tipState.index < 0) { if (!tipState.pinned) hideTip(true); return; }
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function () {
+          scrollRaf = 0;
+          var r = highlightEl.getBoundingClientRect();
+          placeTip(r.left + r.width / 2, r.top + r.height / 2);
+        });
+      }
+      window.addEventListener("scroll", onScrollOrResize, { passive: true });
+      window.addEventListener("resize", onScrollOrResize);
+      /* keyboard: focus the portrait, then arrow through the lines */
+      canvas.addEventListener("focus", function () {
+        if (state.view !== "art" || !state.cells.length) return;
+        var index = Math.floor(state.rows / 2) * state.cols + Math.floor(state.cols / 2);
+        var r = highlightEl.getBoundingClientRect();
+        var inner = $("artInner").getBoundingClientRect();
+        showTip(state.cells[index], index, inner.left + inner.width / 2, inner.top + inner.height / 2, true, false);
+      });
+      canvas.addEventListener("keydown", function (e) {
+        if (!state.cells.length) return;
+        var start = tipState.index < 0
+          ? Math.floor(state.rows / 2) * state.cols + Math.floor(state.cols / 2)
+          : tipState.index;
+        var col = start % state.cols, row = Math.floor(start / state.cols);
+        if (e.key === "ArrowRight") col = Math.min(state.cols - 1, col + 1);
+        else if (e.key === "ArrowLeft") col = Math.max(0, col - 1);
+        else if (e.key === "ArrowDown") row = Math.min(state.rows - 1, row + 1);
+        else if (e.key === "ArrowUp") row = Math.max(0, row - 1);
+        else return;
+        e.preventDefault();
+        var index = row * state.cols + col;
+        var inner = $("artInner").getBoundingClientRect();
+        var cell = state.cells[index];
+        showTip(cell, index,
+          inner.left + cell.x / canvas.width * inner.width,
+          inner.top + cell.y / canvas.height * inner.height, true, false);
+      });
+      canvas.addEventListener("blur", function () { hideTip(true); });
+
+      /* ---------- view: art / compare / original ---------- */
+      function setView(view) {
+        state.view = view;
+        hideTip(true);
+        document.querySelectorAll(".view-toggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-view") === view);
+        });
+        if (view === "compare" && (state.compare <= 2 || state.compare >= 98)) state.compare = 50;
+        applyView();
+      }
+      function applyView() {
+        var ov = $("origOverlay"), div = $("divider"), range = $("compareRange");
+        if (state.view === "art") {
+          ov.style.clipPath = "inset(0 100% 0 0)";
+          div.style.display = "none"; range.classList.remove("on");
+        } else if (state.view === "original") {
+          ov.style.clipPath = "inset(0 0% 0 0)";
+          div.style.display = "none"; range.classList.remove("on");
+        } else {
+          var p = state.compare;
+          ov.style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";
+          div.style.display = "block";
+          div.style.left = "calc(" + p + "% - 1px)";
+          div.style.height = (state.imgH / canvas.height * 100) + "%";
+          range.classList.add("on"); range.value = p;
+        }
+      }
+      document.querySelectorAll(".view-toggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () { setView(btn.getAttribute("data-view")); });
+      });
+      $("compareRange").addEventListener("input", function (e) {
+        state.compare = +e.target.value; applyView();
+      });
+      var dragging = false;
+      function dragCompare(e) {
+        if (state.view !== "compare") return;
+        var rect = $("artInner").getBoundingClientRect();
+        var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        state.compare = Math.max(0, Math.min(100, x / rect.width * 100));
+        applyView();
+      }
+      $("artInner").addEventListener("pointerdown", function (e) {
+        if (state.view !== "compare") return;
+        dragging = true; dragCompare(e);
+      });
+      window.addEventListener("pointermove", function (e) { if (dragging) dragCompare(e); });
+      window.addEventListener("pointerup", function () { dragging = false; });
+
+      /* zoom */
+      $("zoomBtn").addEventListener("click", function () {
+        hideTip(true);
+        var sc = $("artScroll"), on = sc.classList.toggle("zoomed");
+        this.setAttribute("aria-pressed", on ? "true" : "false");
+        this.querySelector("span").textContent = on ? "Fit" : "Zoom";
+        if (on) toast("Now every line is readable — scroll to explore, tap a line for its language");
+      });
+
+      /* ---------- upload ---------- */
+      var fileInput = $("fileInput"), zone = $("uploadZone");
+      function openPicker() { fileInput.click(); }
+      $("uploadBtn").addEventListener("click", openPicker);
+      $("newPhotoBtn").addEventListener("click", openPicker);
+      zone.addEventListener("click", function (e) {
+        if (e.target === zone || e.target.classList.contains("upload-inner")) openPicker();
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("drag"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("drag"); });
+      });
+      zone.addEventListener("drop", function (e) {
+        var f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      });
+      window.addEventListener("dragover", function (e) { e.preventDefault(); });
+      window.addEventListener("drop", function (e) { e.preventDefault(); });
+      document.addEventListener("paste", function (e) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") === 0) { loadFile(items[i].getAsFile()); break; }
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files[0]) loadFile(fileInput.files[0]);
+        fileInput.value = "";
+      });
+      function loadFile(file) {
+        if (!file || file.type.indexOf("image") !== 0) { toast("Please choose a photo (image) file"); return; }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          state.img = img; state.imgId++; state.isDemo = false;
+          /* the demo name belongs to Mim; clear it for a fresh photo
+             unless the visitor typed a name themselves */
+          if (!state.nameTouched) {
+            state.name = "";
+            $("nameInput").value = "";
+          }
+          $("origThumb").src = url;
+          $("origCap").textContent = "This is your photo. The portrait beside it is written entirely from these lines.";
+          $("demoPill").style.display = "none";
+          setView("art");
+          render(true);
+          document.querySelector(".stage").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          toast("Your portrait is blooming from the centre line…");
+        };
+        img.onerror = function () { toast("That photo could not be opened. Please try another one."); };
+        img.src = url;
+      }
+
+      /* ---------- controls ---------- */
+      function segWire(id, attr, fn) {
+        $(id).querySelectorAll("button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (state.recording) return;
+            $(id).querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            fn(btn.getAttribute(attr));
+          });
+        });
+      }
+      segWire("styleSeg", "data-style", function (v) { state.style = v; render(false); });
+      segWire("bgSeg", "data-bg", function (v) { state.bg = v; render(false); });
+      segWire("detailSeg", "data-detail", function (v) { state.detail = v; setView("art"); render(true); });
+      var nameTimer = null;
+      $("nameInput").addEventListener("input", function (e) {
+        state.nameTouched = true;
+        clearTimeout(nameTimer);
+        nameTimer = setTimeout(function () {
+          state.name = e.target.value.trim();
+          render(false);
+        }, 350);
+      });
+      $("replayBtn").addEventListener("click", function () {
+        if (state.recording) return;
+        setView("art");
+        document.querySelector(".stage").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        animate();
+      });
+      function downloadBlob(blob, filename) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+      function fileStem() {
+        var name = state.name ? "-" + state.name.replace(/[^\w\-]+/g, "") : "";
+        return "i-love-you" + name;
+      }
+      $("downloadBtn").addEventListener("click", function () {
+        artFull.toBlob(function (blob) {
+          if (!blob) { toast("The download did not work. Please try again."); return; }
+          downloadBlob(blob, fileStem() + ".png");
+          toast("HD image downloaded — send it to someone you love");
+        }, "image/png");
+      });
+
+      /* ---------- video download (recorded in the browser) ---------- */
+      var VIDEO_CANDIDATES = [
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+      ];
+      function supportedVideoMimes() {
+        if (typeof MediaRecorder === "undefined") return [];
+        return VIDEO_CANDIDATES.filter(function (mime) {
+          try { return MediaRecorder.isTypeSupported(mime); } catch (e) { return false; }
+        });
+      }
+      function videoExtFor(mime) { return mime.indexOf("mp4") !== -1 ? "mp4" : "webm"; }
+      var initialMimes = supportedVideoMimes();
+      if (initialMimes.length) {
+        $("videoBtnLabel").textContent =
+          "Download Video (" + videoExtFor(initialMimes[0]).toUpperCase() + ")";
+      }
+      function revealStateAt(t) {
+        /* same keyframes + easeOutCubic as the on-screen WAAPI reveal */
+        if (t <= 0) return REVEAL_KEYS[0];
+        if (t >= 1) return REVEAL_KEYS[REVEAL_KEYS.length - 1];
+        for (var i = 1; i < REVEAL_KEYS.length; i++) {
+          if (t <= REVEAL_KEYS[i].o) {
+            var a = REVEAL_KEYS[i - 1], b = REVEAL_KEYS[i];
+            var f = (t - a.o) / (b.o - a.o);
+            var e = 1 - Math.pow(1 - f, 3);
+            return {
+              scale: a.scale + (b.scale - a.scale) * e,
+              band: a.band + (b.band - a.band) * e
+            };
+          }
+        }
+        return REVEAL_KEYS[REVEAL_KEYS.length - 1];
+      }
+      function drawVideoFrame(vctx, W, H, t) {
+        var s = revealStateAt(t);
+        var cx = W / 2;
+        var cy = (state.imgH / 2) / canvas.height * H;
+        var coverH = Math.max(cy, H - cy) * 2 + 4;
+        var bandH = Math.min(coverH, H * s.band + (coverH - H) * s.band);
+        vctx.fillStyle = bgColor();
+        vctx.fillRect(0, 0, W, H);
+        vctx.save();
+        vctx.beginPath();
+        vctx.rect(0, cy - bandH / 2, W, bandH);
+        vctx.clip();
+        vctx.translate(cx, cy);
+        vctx.scale(s.scale, s.scale);
+        vctx.translate(-cx, -cy);
+        /* one cheap drawImage of the pre-rendered mosaic per frame */
+        vctx.drawImage(artFull, 0, 0, W, H);
+        vctx.restore();
+        if (t < 1) {
+          var alpha = (1 - t) * 0.9;
+          var grad = vctx.createLinearGradient(0, 0, W, 0);
+          grad.addColorStop(0, "rgba(255,77,109,0)");
+          grad.addColorStop(0.5, "rgba(255,143,171," + alpha.toFixed(3) + ")");
+          grad.addColorStop(1, "rgba(255,77,109,0)");
+          vctx.fillStyle = grad;
+          var lh = Math.max(2, H * 0.003);
+          vctx.fillRect(0, cy - lh / 2, W, lh);
+        }
+      }
+      function startRecording(mimes, mimeIndex) {
+        var status = $("videoStatus");
+        var mime = mimes[mimeIndex];
+        var ext = videoExtFor(mime);
+
+        /* record at a sensible size, capped for phones */
+        var vw = Math.min(1080, artFull.width);
+        var vh = Math.round(vw * artFull.height / artFull.width);
+        vw -= vw % 2; vh -= vh % 2; /* even dimensions for MP4 encoders */
+        var vcanvas = document.createElement("canvas");
+        vcanvas.width = vw; vcanvas.height = vh;
+        var vctx = vcanvas.getContext("2d");
+        drawVideoFrame(vctx, vw, vh, 0);
+
+        var recorder;
+        try {
+          recorder = new MediaRecorder(vcanvas.captureStream(30), {
+            mimeType: mime,
+            videoBitsPerSecond: 6000000
+          });
+        } catch (e) {
+          if (mimeIndex + 1 < mimes.length) { startRecording(mimes, mimeIndex + 1); return; }
+          finishRecording(ext,
+            "<strong>Video recording could not start in this browser.</strong> " +
+            "Please try a recent version of Chrome, Edge, or Safari — the HD image download above still works.");
+          return;
+        }
+
+        var chunks = [];
+        var label = $("videoBtnLabel");
+        var pill = $("progressPill"), pct = $("progressPct");
+        $("progressText").textContent = "Recording your video…";
+        pill.classList.add("on");
+
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size) chunks.push(e.data);
+        };
+        recorder.onerror = function () {
+          if (mimeIndex + 1 < mimes.length) {
+            status.innerHTML = "That format did not work here — trying another one…";
+            startRecording(mimes, mimeIndex + 1);
+            return;
+          }
+          finishRecording(ext, "<strong>Recording stopped with an error.</strong> Please try again, or download the HD image instead.");
+          toast("Video recording failed");
+        };
+        recorder.onstop = function () {
+          var blob = new Blob(chunks, { type: mime.split(";")[0] });
+          if (!blob.size) {
+            /* some browsers claim a format they cannot actually encode;
+               fall through to the next one instead of giving up */
+            if (mimeIndex + 1 < mimes.length) {
+              status.innerHTML = "That format came out empty here — trying another one…";
+              startRecording(mimes, mimeIndex + 1);
+              return;
+            }
+            finishRecording(ext, "<strong>The video came out empty.</strong> Please try again, or download the HD image instead.");
+            return;
+          }
+          downloadBlob(blob, fileStem() + "." + ext);
+          finishRecording(ext, "Your <strong>" + ext.toUpperCase() + " video</strong> is ready — check your downloads and send it with love.");
+          toast("Video downloaded — send it to someone you love");
+        };
+
+        /* play the same reveal on screen while recording it */
+        animate(false);
+        recorder.start(200);
+        var total = REVEAL_MS + VIDEO_HOLD_MS;
+        var start = performance.now();
+        (function frame(now) {
+          var elapsed = now - start;
+          var t = Math.min(1, elapsed / REVEAL_MS);
+          drawVideoFrame(vctx, vw, vh, t); /* t stays 1 during the final hold */
+          var p = Math.min(100, Math.round(elapsed / total * 100));
+          pct.textContent = p + "%";
+          label.textContent = "Recording… " + p + "%";
+          status.innerHTML = "Recording your video… <strong>" + p + "%</strong>";
+          if (elapsed < total) {
+            requestAnimationFrame(frame);
+          } else {
+            drawVideoFrame(vctx, vw, vh, 1);
+            setTimeout(function () {
+              try { recorder.stop(); } catch (e) { finishRecording(ext, ""); }
+            }, 160);
+          }
+        })(start);
+      }
+      function finishRecording(ext, message) {
+        state.recording = false;
+        $("videoBtn").disabled = false;
+        $("downloadBtn").disabled = false;
+        $("replayBtn").disabled = false;
+        $("videoBtnLabel").textContent = "Download Video (" + ext.toUpperCase() + ")";
+        $("progressPill").classList.remove("on");
+        if (message) $("videoStatus").innerHTML = message;
+      }
+      $("videoBtn").addEventListener("click", function () {
+        if (state.recording) return;
+        var status = $("videoStatus");
+        var probe = document.createElement("canvas");
+        var mimes = supportedVideoMimes();
+        if (!mimes.length || !probe.captureStream) {
+          status.innerHTML = "<strong>Video recording is not supported in this browser.</strong> " +
+            "Please try a recent version of Chrome, Edge, or Safari — the HD image download above still works.";
+          toast("Video is not supported in this browser");
+          return;
+        }
+        if (!state.cells.length) { toast("Your portrait is still being prepared…"); return; }
+        setView("art");
+        hideTip(true);
+        document.querySelector(".stage").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        state.recording = true;
+        $("videoBtn").disabled = true;
+        $("downloadBtn").disabled = true;
+        $("replayBtn").disabled = true;
+        startRecording(mimes, 0);
+      });
+
+      /* ---------- language wall ---------- */
+      document.querySelectorAll(".lang-count").forEach(function (el) { el.textContent = LANGS.length; });
+      var chipsBox = $("chips");
+      LANGS.forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip";
+        b.setAttribute("data-search", (pair[0] + " " + pair[1]).toLowerCase());
+        var p = document.createElement("span"); p.className = "phrase"; p.textContent = pair[1];
+        var l = document.createElement("span"); l.className = "lang"; l.textContent = pair[0];
+        b.appendChild(p); b.appendChild(l);
+        b.addEventListener("click", function () { copyText(pair[1], pair[0]); });
+        chipsBox.appendChild(b);
+      });
+      $("langSearch").addEventListener("input", function (e) {
+        var q = e.target.value.trim().toLowerCase(), shown = 0;
+        chipsBox.querySelectorAll(".chip").forEach(function (chip) {
+          var hit = !q || chip.getAttribute("data-search").indexOf(q) !== -1;
+          chip.classList.toggle("hide", !hit);
+          if (hit) shown++;
+        });
+        $("noResult").style.display = shown ? "none" : "block";
+      });
+      function copyText(text, lang) {
+        function done() { toast("Copied in " + lang + ": " + text); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { toast(text); }
+          ta.remove();
+        }
+      }
+
+      /* ---------- floating hearts ---------- */
+      (function () {
+        var box = $("hearts"), rand = seeded(99);
+        for (var i = 0; i < 14; i++) {
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          s.setAttribute("viewBox", "0 0 24 24");
+          s.setAttribute("fill", "currentColor");
+          var size = 14 + rand() * 26;
+          s.style.width = size + "px"; s.style.height = size + "px";
+          s.style.left = (rand() * 96) + "%";
+          s.style.top = (rand() * 92) + "%";
+          s.style.animationDelay = (-rand() * 14) + "s";
+          s.style.animationDuration = (11 + rand() * 8) + "s";
+          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z");
+          s.appendChild(path);
+          box.appendChild(s);
+        }
+      })();
+
+      /* ---------- demo portrait: Mim, drawn procedurally ----------
+         No image file is embedded or loaded, so this single page works
+         anywhere, including a GitHub Pages project subpath. */
+      function heartPath(c, x, y, s) {
+        c.beginPath();
+        c.moveTo(x, y + s * 0.95);
+        c.bezierCurveTo(x - s * 1.5, y + s * 0.1, x - s * 0.85, y - s * 0.95, x, y - s * 0.3);
+        c.bezierCurveTo(x + s * 0.85, y - s * 0.95, x + s * 1.5, y + s * 0.1, x, y + s * 0.95);
+        c.closePath();
+      }
+      function makeDemoPortrait() {
+        var c = document.createElement("canvas");
+        c.width = 900; c.height = 1125;
+        var g = c.getContext("2d");
+        var rand = seeded(118);
+
+        /* twilight sky */
+        var sky = g.createLinearGradient(0, 0, 0, 1125);
+        sky.addColorStop(0, "#3d1a4d");
+        sky.addColorStop(0.5, "#6d2350");
+        sky.addColorStop(1, "#a63a63");
+        g.fillStyle = sky; g.fillRect(0, 0, 900, 1125);
+
+        /* stars */
+        for (var i = 0; i < 130; i++) {
+          g.fillStyle = "rgba(255,240,220," + (0.25 + rand() * 0.65).toFixed(2) + ")";
+          g.beginPath();
+          g.arc(rand() * 900, rand() * 620, 0.8 + rand() * 2.1, 0, Math.PI * 2);
+          g.fill();
+        }
+        /* glowing moon */
+        var glow = g.createRadialGradient(692, 202, 20, 692, 202, 230);
+        glow.addColorStop(0, "rgba(255,233,201,0.85)");
+        glow.addColorStop(0.45, "rgba(255,205,170,0.28)");
+        glow.addColorStop(1, "rgba(255,205,170,0)");
+        g.fillStyle = glow; g.fillRect(430, 0, 470, 470);
+        g.fillStyle = "#ffe9c9";
+        g.beginPath(); g.arc(692, 202, 86, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(214,178,140,0.5)";
+        g.beginPath(); g.arc(660, 176, 15, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(716, 232, 11, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(690, 252, 8, 0, Math.PI * 2); g.fill();
+
+        /* distant hills */
+        g.fillStyle = "rgba(28,10,28,0.72)";
+        g.beginPath(); g.ellipse(120, 1125, 560, 250, 0, Math.PI, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(820, 1145, 560, 280, 0, Math.PI, Math.PI * 2); g.fill();
+        /* soft bokeh hearts */
+        for (var j = 0; j < 9; j++) {
+          g.fillStyle = "rgba(255,179,198," + (0.10 + rand() * 0.14).toFixed(2) + ")";
+          heartPath(g, 60 + rand() * 780, 90 + rand() * 760, 12 + rand() * 22);
+          g.fill();
+        }
+
+        /* long hair, back mass */
+        g.fillStyle = "#1c0d16";
+        g.beginPath(); g.ellipse(450, 505, 218, 330, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath();
+        g.moveTo(248, 430);
+        g.bezierCurveTo(215, 700, 235, 900, 285, 1010);
+        g.lineTo(615, 1010);
+        g.bezierCurveTo(665, 900, 685, 700, 652, 430);
+        g.closePath(); g.fill();
+        /* moonlit rim on the hair so the silhouette reads in black & white */
+        g.strokeStyle = "rgba(255,214,190,0.75)";
+        g.lineWidth = 7; g.lineCap = "round";
+        g.beginPath(); g.ellipse(450, 505, 214, 326, 0, -1.15, 0.55); g.stroke();
+
+        /* dress and shoulders */
+        var dress = g.createLinearGradient(0, 640, 0, 1125);
+        dress.addColorStop(0, "#c2185b");
+        dress.addColorStop(1, "#7d0c3c");
+        g.fillStyle = dress;
+        g.beginPath();
+        g.moveTo(450, 655);
+        g.bezierCurveTo(255, 675, 168, 845, 138, 1125);
+        g.lineTo(762, 1125);
+        g.bezierCurveTo(732, 845, 645, 675, 450, 655);
+        g.fill();
+        /* neckline */
+        g.fillStyle = "#e8a87c";
+        g.beginPath();
+        g.moveTo(392, 648);
+        g.quadraticCurveTo(450, 742, 508, 648);
+        g.quadraticCurveTo(450, 676, 392, 648);
+        g.fill();
+
+        /* neck and face */
+        g.fillStyle = "#dd9868";
+        g.fillRect(414, 545, 72, 125);
+        g.fillStyle = "rgba(160,90,50,0.45)";
+        g.fillRect(414, 545, 72, 34);
+        var skin = g.createRadialGradient(420, 400, 60, 450, 445, 230);
+        skin.addColorStop(0, "#f6c294");
+        skin.addColorStop(1, "#e8a87c");
+        g.fillStyle = skin;
+        g.beginPath(); g.ellipse(450, 442, 141, 176, 0, 0, Math.PI * 2); g.fill();
+        /* ears and gold earrings */
+        g.beginPath(); g.ellipse(311, 462, 20, 32, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(589, 462, 20, 32, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e9c46a";
+        g.beginPath(); g.arc(309, 512, 9, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(591, 512, 9, 0, Math.PI * 2); g.fill();
+
+        /* hair, front sweep and side strands */
+        g.fillStyle = "#1c0d16";
+        g.beginPath(); g.ellipse(450, 326, 154, 108, 0, Math.PI, Math.PI * 2); g.fill();
+        g.beginPath();
+        g.moveTo(302, 360);
+        g.bezierCurveTo(380, 268, 520, 268, 598, 360);
+        g.bezierCurveTo(520, 318, 380, 318, 302, 360);
+        g.fill();
+        g.beginPath(); g.ellipse(316, 500, 44, 205, 0.07, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(584, 500, 44, 205, -0.07, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(255,214,190,0.55)";
+        g.lineWidth = 5;
+        g.beginPath(); g.ellipse(584, 500, 42, 200, -0.07, -0.9, 0.9); g.stroke();
+
+        /* a rose in her hair */
+        var petals = [[0, -20], [19, -7], [12, 16], [-12, 16], [-19, -7]];
+        petals.forEach(function (p) {
+          g.fillStyle = "#ff5c85";
+          g.beginPath(); g.arc(578 + p[0], 318 + p[1], 17, 0, Math.PI * 2); g.fill();
+        });
+        g.fillStyle = "#d81159";
+        g.beginPath(); g.arc(578, 318, 14, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e9c46a";
+        g.beginPath(); g.arc(578, 318, 6, 0, Math.PI * 2); g.fill();
+
+        /* brows, eyes, nose, lips, blush */
+        g.strokeStyle = "#2b1020"; g.lineWidth = 9; g.lineCap = "round";
+        g.beginPath(); g.moveTo(366, 410); g.quadraticCurveTo(398, 395, 430, 408); g.stroke();
+        g.beginPath(); g.moveTo(470, 408); g.quadraticCurveTo(502, 395, 534, 410); g.stroke();
+        [398, 502].forEach(function (ex) {
+          g.fillStyle = "#fff7f2";
+          g.beginPath(); g.ellipse(ex, 443, 25, 15, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#3a1c12";
+          g.beginPath(); g.arc(ex, 443, 11, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#140a08";
+          g.beginPath(); g.arc(ex, 443, 5.5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#ffffff";
+          g.beginPath(); g.arc(ex - 4, 438, 3, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "#2b1020"; g.lineWidth = 6;
+          g.beginPath(); g.ellipse(ex, 443, 26, 15, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+        });
+        g.strokeStyle = "rgba(160,90,50,0.85)"; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(453, 464); g.quadraticCurveTo(441, 506, 456, 518); g.stroke();
+        g.fillStyle = "#c2185b";
+        g.beginPath(); g.ellipse(450, 554, 43, 17, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255,143,171,0.75)";
+        g.beginPath(); g.ellipse(450, 547, 30, 8, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255,110,145,0.5)";
+        g.beginPath(); g.ellipse(360, 514, 35, 20, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(540, 514, 35, 20, 0, 0, Math.PI * 2); g.fill();
+
+        /* necklace with a heart pendant, and a heart on the dress */
+        g.strokeStyle = "#e9c46a"; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(450, 640, 74, 62, 0, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
+        g.fillStyle = "#e9c46a";
+        heartPath(g, 450, 700, 17); g.fill();
+        g.fillStyle = "rgba(255,228,236,0.92)";
+        heartPath(g, 450, 845, 60); g.fill();
+        g.fillStyle = "rgba(216,17,89,0.9)";
+        heartPath(g, 450, 845, 40); g.fill();
+        return c;
+      }
+
+      /* ---------- start with Mim ---------- */
+      (function initDemo() {
+        var demo = makeDemoPortrait();
+        state.img = demo; state.imgId++; state.isDemo = true;
+        try { $("origThumb").src = demo.toDataURL("image/png"); } catch (e) {}
+        var started = false;
+        function go() {
+          if (started) return;
+          started = true;
+          textCache = {};
+          render(true);
+        }
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(go);
+          setTimeout(go, 1400);
+        } else go();
+      })();
+    </script>
+  </body>
+</html>
