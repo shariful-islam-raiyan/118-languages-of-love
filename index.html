@@ -192,9 +192,9 @@
       .art-scroll.zoomed { overflow: auto; max-height: 80vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
       .art-inner { position: relative; width: 100%; }
       .art-scroll.zoomed .art-inner { width: 280%; }
-      /* The mosaic is pre-rendered once; the reveal animates only
-         transform + opacity of pre-sliced tiles (below), never a
-         per-frame redraw of thousands of text lines. */
+      /* The mosaic is pre-rendered once; the reveal slices it into
+         one thin strip per text line and slides those lines in
+         (below) — never a per-frame redraw of thousands of lines. */
       .art-clip { position: relative; overflow: hidden; }
       .art-zoom { transform-origin: 50% 42%; backface-visibility: hidden; }
       .art-zoom.animating { will-change: transform; }
@@ -252,7 +252,7 @@
         transition: width 0.35s ease;
       }
 
-      /* ---------- single opening line + tiles arriving from four sides ---------- */
+      /* ---------- single opening line + lines arriving one by one ---------- */
       .hero-line {
         position: absolute; inset: 0; z-index: 9; pointer-events: none;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -270,9 +270,12 @@
         font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
         color: var(--gold-2);
       }
-      .tiles { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; visibility: hidden; }
-      .tiles.on { visibility: visible; }
-      .tiles canvas { position: absolute; display: block; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; }
+      /* one canvas the lines are painted onto, strip by strip */
+      .lines-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8;
+        display: block; pointer-events: none; visibility: hidden;
+      }
+      .lines-canvas.on { visibility: visible; }
       #origOverlay {
         position: absolute; left: 0; top: 0; width: 100%; object-fit: fill;
         clip-path: inset(0 100% 0 0); pointer-events: none;
@@ -605,7 +608,7 @@
                 <img id="origOverlay" alt="Your original photo" />
                 <div class="divider" id="divider"></div>
                 <div class="highlight" id="highlight" aria-hidden="true"></div>
-                <div class="tiles" id="tiles" aria-hidden="true"></div>
+                <canvas class="lines-canvas" id="linesCanvas" aria-hidden="true"></canvas>
                 <div class="hero-line" id="heroLine" aria-hidden="true">
                   <span class="hero-phrase" id="heroPhrase">I love you</span>
                   <span class="hero-lang" id="heroLang">English</span>
@@ -909,17 +912,20 @@
          the video recorder, exactly as asked:
          Phase A (~0.8s) — ONE single line of the portrait, big and
          alone in the centre.
-         Phase B (~4.2s) — that line gradually SHRINKS toward its true
+         Phase B (~4.1s) — that line gradually SHRINKS toward its true
          size and place in the mosaic while the rest of the portrait
-         assembles around it: the pre-rendered mosaic is sliced into a
-         grid of tiles, and each tile flies in from its nearest side —
-         top tiles from above, bottom tiles from below, left tiles
-         from the left, right tiles from the right — near-centre tiles
-         first, edge tiles last, each easing into its exact place with
-         a soft settle until the image is complete. Transform +
-         opacity only, on pre-rendered tiles: 60fps, no redraws. */
-      var REVEAL_MS = 5050, VIDEO_HOLD_MS = 1300;
-      var HERO_IN_MS = 550, HERO_HOLD_END = 800, HERO_SHRINK_END = 3750;
+         assembles around it LINE BY LINE: the pre-rendered mosaic is
+         sliced into one thin horizontal strip per text row (never
+         boxes), and each line slides in from around — alternating
+         left, right, and some from above or below — in a smooth wave
+         spreading out from the centre line, nearest lines first.
+         Every line fades in while it travels and eases out on a long
+         silky curve, settling exactly into its own row until the
+         lines have joined into the complete portrait. Strips are
+         pre-rendered slices (drawImage per row, settled lines baked
+         into a layer once): 60fps, no per-frame text rendering. */
+      var REVEAL_MS = 4950, VIDEO_HOLD_MS = 1300;
+      var HERO_IN_MS = 550, HERO_HOLD_END = 800, HERO_SHRINK_END = 3850;
       function easeInOutQuart(f) {
         return f < 0.5 ? 8 * f * f * f * f : 1 - Math.pow(-2 * f + 2, 4) / 2;
       }
@@ -927,11 +933,9 @@
         return f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
       }
       function easeOutCubic(f) { return 1 - Math.pow(1 - f, 3); }
-      /* gentle overshoot so each tile settles softly into its slot */
-      function easeOutBack(f, s) {
-        var u = f - 1;
-        return 1 + (s + 1) * u * u * u + s * u * u;
-      }
+      /* long silky settle: fast graceful entry, then a slow glide
+         into the exact row — derivative zero at the end, no jump */
+      function easeOutQuart(f) { return 1 - Math.pow(1 - f, 4); }
       function heroStateAt(ms) {
         var opacity, scale, shrinkF = 0, langOpacity = 1;
         if (ms < HERO_IN_MS) {
@@ -950,56 +954,127 @@
         } else { opacity = 0; scale = 0.05; shrinkF = 1; langOpacity = 0; }
         return { opacity: opacity, scale: scale, shrinkF: shrinkF, langOpacity: langOpacity };
       }
-      /* Tile layout in fractions of the portrait frame, so the screen
+      /* Line layout in fractions of the portrait frame, so the screen
          (preview slices) and the video (full-res slices) share it.
-         Each tile knows which side it arrives from, how far out it
-         starts, and when — near-centre first, edges last. */
-      var tileLayoutCache = null, tileLayoutKey = "";
-      function tileLayout() {
-        var key = state.fullW + "x" + state.fullH + ":" + state.imgH;
-        if (tileLayoutCache && tileLayoutKey === key) return tileLayoutCache;
-        var ratio = state.fullH / Math.max(1, state.fullW);
-        var tCols = Math.max(4, Math.min(10, Math.round(Math.sqrt(48 / ratio))));
-        var tRows = Math.max(3, Math.round(48 / tCols));
-        var fy = state.fullH ? (state.imgH * 0.42) / state.fullH : 0.42;
+         ONE strip per text row — a thin horizontal line, never a box.
+         Each line knows which side it arrives from (alternating left /
+         right, with some dropping from above or rising from below),
+         how far out it starts, and when: a wave spreading up and down
+         from the centre line, nearest lines first. */
+      var lineLayoutCache = null, lineLayoutKey = "";
+      function lineLayout() {
+        var key = state.fullW + "x" + state.fullH + ":" + state.imgH +
+                  ":" + state.rows + ":" + state.cellH;
+        if (lineLayoutCache && lineLayoutKey === key) return lineLayoutCache;
+        var rows = Math.max(1, state.rows);
+        var cellH = state.cellH || (state.imgH / rows);
+        var centre = Math.floor(rows * 0.42);
+        var maxDist = Math.max(centre, rows - 1 - centre, 1);
         var rand = seeded(20261226);
-        var tiles = [];
-        for (var r = 0; r < tRows; r++) {
-          for (var c = 0; c < tCols; c++) {
-            var x0 = c / tCols, x1 = (c + 1) / tCols;
-            var y0 = r / tRows, y1 = (r + 1) / tRows;
-            var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-            var dx = (cx - 0.5) / 0.5;
-            var dy = (cy - fy) / Math.max(fy, 1 - fy);
-            var dist = Math.min(1, Math.sqrt(dx * dx + dy * dy) / Math.SQRT2);
-            /* arrive from the nearest side: upore / niche / dane / bame */
-            var ox = 0, oy = 0, mag = 0.88 + rand() * 0.28;
-            if (Math.abs(dx) > Math.abs(dy)) ox = (dx < 0 ? -1 : 1) * 0.46 * mag;
-            else oy = (dy < 0 ? -1 : 1) * 0.40 * mag;
-            var perp = (rand() - 0.5) * 0.05;
-            if (ox) oy = perp; else ox = perp;
-            tiles.push({
-              x0: x0, x1: x1, y0: y0, y1: y1, cx: cx, cy: cy,
-              ox: ox, oy: oy,
-              delay: 950 + dist * 1600 + rand() * 120,
-              dur: 1950 + rand() * 200
-            });
+        /* entry sides alternate so neighbouring lines sweep in from
+           opposite directions and join; T/B lines drop/rise in */
+        var pattern = ["L", "R", "L", "T", "R", "L", "R", "B", "L", "R"];
+        var lines = [];
+        function addLine(idx, y0, y1, dist) {
+          var side = pattern[idx % pattern.length];
+          var ox = 0, oy = 0;
+          if (side === "L" || side === "R") {
+            ox = (side === "L" ? -1 : 1) * (0.30 + rand() * 0.20);
+            oy = (rand() - 0.5) * 0.016; /* slight vertical settle */
+          } else if (side === "T") {
+            oy = -(0.10 + rand() * 0.09);
+            ox = (rand() - 0.5) * 0.12;
+          } else {
+            oy = 0.10 + rand() * 0.09;
+            ox = (rand() - 0.5) * 0.12;
+          }
+          lines.push({
+            y0: y0, y1: y1, ox: ox, oy: oy,
+            delay: 820 + Math.pow(dist, 0.85) * 2250 + rand() * 80,
+            dur: 1450 + (1 - dist) * 160 + rand() * 200
+          });
+        }
+        for (var r = 0; r < rows; r++) {
+          addLine(r,
+            r * cellH / state.fullH,
+            Math.min(state.imgH, (r + 1) * cellH) / state.fullH,
+            Math.abs(r - centre) / maxDist);
+        }
+        /* the name band below the portrait joins last, in thin strips */
+        if (state.fullH > state.imgH) {
+          var band = state.fullH - state.imgH;
+          var n = Math.max(4, Math.min(10, Math.round(band / 14)));
+          for (var i = 0; i < n; i++) {
+            addLine(rows + i,
+              (state.imgH + band * i / n) / state.fullH,
+              (state.imgH + band * (i + 1) / n) / state.fullH, 1);
+            lines[lines.length - 1].delay += i * 45;
           }
         }
-        tileLayoutCache = tiles; tileLayoutKey = key;
-        return tiles;
+        lineLayoutCache = lines; lineLayoutKey = key;
+        return lines;
       }
       /* dx/dy are fractions of the frame width/height still to travel */
-      function tileStateAt(ms, t) {
-        var f = clamp01((ms - t.delay) / t.dur);
-        if (f <= 0) return { opacity: 0, dx: t.ox, dy: t.oy, scale: 1.1 };
-        var e = easeOutBack(f, 0.7);
+      function lineStateAt(ms, s) {
+        var f = clamp01((ms - s.delay) / s.dur);
+        if (f <= 0) return { f: 0, opacity: 0, dx: s.ox, dy: s.oy };
+        if (f >= 1) return { f: 1, opacity: 1, dx: 0, dy: 0 };
+        var e = easeOutQuart(f);
         return {
-          opacity: Math.min(1, easeOutCubic(clamp01(f / 0.3))),
-          dx: t.ox * (1 - e),
-          dy: t.oy * (1 - e),
-          scale: 1.1 - 0.1 * easeOutCubic(f)
+          f: f,
+          opacity: easeOutCubic(clamp01(f / 0.42)),
+          dx: s.ox * (1 - e),
+          dy: s.oy * (1 - e)
         };
+      }
+      /* Paint the lines of the pre-rendered mosaic `src` onto `g`
+         (W x H) at time ms. Lines that have settled are baked once
+         into a layer and never redrawn; only the lines still in
+         flight are drawn each frame, each a single drawImage slice.
+         The caller fills the background first. */
+      function createStripPainter() {
+        return {
+          settled: document.createElement("canvas"),
+          flags: null, layout: null, lastMs: -1, flight: []
+        };
+      }
+      function drawStrip(g, src, s, W, H, dxPx, dyPx) {
+        var sy0 = Math.floor(s.y0 * src.height);
+        var sy1 = Math.ceil(s.y1 * src.height);
+        g.drawImage(src, 0, sy0, src.width, Math.max(1, sy1 - sy0),
+          dxPx, s.y0 * H + dyPx, W, (s.y1 - s.y0) * H + 1);
+      }
+      function paintStrips(painter, g, src, W, H, ms) {
+        var layout = lineLayout();
+        if (painter.layout !== layout || painter.settled.width !== W ||
+            painter.settled.height !== H || ms < painter.lastMs) {
+          painter.layout = layout;
+          painter.settled.width = W; painter.settled.height = H;
+          painter.flags = new Uint8Array(layout.length);
+          painter.settled.getContext("2d").clearRect(0, 0, W, H);
+        }
+        painter.lastMs = ms;
+        var sctx = painter.settled.getContext("2d");
+        var flight = painter.flight;
+        flight.length = 0;
+        for (var i = 0; i < layout.length; i++) {
+          if (painter.flags[i]) continue;
+          var st = lineStateAt(ms, layout[i]);
+          if (st.f >= 1) {
+            /* settled exactly into its row: bake it, pixel-perfect */
+            drawStrip(sctx, src, layout[i], W, H, 0, 0);
+            painter.flags[i] = 1;
+          } else if (st.opacity > 0) {
+            flight.push(i, st.opacity, st.dx, st.dy);
+          }
+        }
+        g.drawImage(painter.settled, 0, 0);
+        for (var j = 0; j < flight.length; j += 4) {
+          g.globalAlpha = flight[j + 1];
+          drawStrip(g, src, layout[flight[j]], W, H,
+            flight[j + 2] * W, flight[j + 3] * H);
+        }
+        g.globalAlpha = 1;
       }
       function centreCell() {
         if (!state.cells.length) return { phrase: "I love you", lang: "English", x: state.fullW / 2, y: state.fullH * 0.42 };
@@ -1869,7 +1944,7 @@
         }
         if (!keepConcealed) {
           canvas.classList.remove("concealed");
-          $("tiles").classList.remove("on");
+          hideLines();
           $("heroLine").classList.remove("on");
           $("heroLine").style.opacity = "0";
           $("progressPill").classList.remove("on");
@@ -1946,9 +2021,7 @@
         if (wasAnimating) {
           /* switching mid-reveal: settle straight onto the portrait */
           canvas.classList.remove("concealed");
-          $("tiles").classList.remove("on");
-          $("tiles").innerHTML = "";
-          tileEls = [];
+          hideLines();
           $("heroLine").classList.remove("on");
           $("heroLine").style.opacity = "0";
           $("progressPill").classList.remove("on");
@@ -2154,9 +2227,7 @@
         cancelReveal(true);
         hideTip(true);
         canvas.classList.add("concealed");
-        $("tiles").classList.remove("on");
-        $("tiles").innerHTML = "";
-        tileEls = [];
+        hideLines();
         $("heroLine").classList.remove("on");
         $("heroLine").style.opacity = "0";
         /* Every rendering of the photo leaves the page right now, in
@@ -2307,7 +2378,7 @@
       function showFinal() {
         cancelReveal(true);
         canvas.classList.remove("concealed");
-        $("tiles").classList.remove("on");
+        hideLines();
         $("heroLine").classList.remove("on");
         $("heroLine").style.opacity = "0";
         $("progressPill").classList.remove("on");
@@ -2322,38 +2393,29 @@
         if (revealDone) { var d = revealDone; revealDone = null; d(false); }
       }
 
-      /* Slice the finished mosaic into a grid of tiles for the reveal.
-         Tiles are cut from the preview (1120px wide, well over display
-         size) with a 1px bleed so no hairline seams can show, and
-         each remembers which side it flies in from. */
-      var tileEls = [], revealFrameW = 0, revealFrameH = 0, heroCell = null;
-      function buildTiles() {
-        var box = $("tiles");
-        box.innerHTML = "";
-        tileEls = [];
+      /* Prepare the line canvas for the reveal. Lines are sliced from
+         the preview (1120px wide, well over display size); the canvas
+         itself is display-sized (x device pixel ratio, capped at the
+         preview) so painting hundreds of thin lines stays at 60fps
+         even on a phone. */
+      var linesPainter = null, linesCtx = null;
+      var revealFrameW = 0, revealFrameH = 0, heroCell = null;
+      function hideLines() {
+        var c = $("linesCanvas");
+        if (c) c.classList.remove("on");
+        linesPainter = null;
+      }
+      function buildLines() {
         var src = currentEntry ? currentEntry.preview : artFull;
-        var W = src.width, H = src.height;
-        box.style.background = bgColor();
-        var layout = tileLayout();
-        for (var i = 0; i < layout.length; i++) {
-          var t = layout[i];
-          var sx = Math.max(0, Math.floor(t.x0 * W) - 1);
-          var sy = Math.max(0, Math.floor(t.y0 * H) - 1);
-          var sx1 = Math.min(W, Math.ceil(t.x1 * W) + 1);
-          var sy1 = Math.min(H, Math.ceil(t.y1 * H) + 1);
-          var c = document.createElement("canvas");
-          c.width = Math.max(1, sx1 - sx); c.height = Math.max(1, sy1 - sy);
-          c.getContext("2d").drawImage(src, sx, sy, sx1 - sx, sy1 - sy, 0, 0, sx1 - sx, sy1 - sy);
-          c.style.left = (sx / W * 100) + "%";
-          c.style.top = (sy / H * 100) + "%";
-          c.style.width = ((sx1 - sx) / W * 100) + "%";
-          c.style.height = ((sy1 - sy) / H * 100) + "%";
-          tileEls.push({ el: c, t: t });
-          box.appendChild(c);
-        }
         var inner = $("artInner");
         revealFrameW = inner.clientWidth || 600;
         revealFrameH = inner.clientHeight || 750;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var c = $("linesCanvas");
+        c.width = Math.max(320, Math.min(src.width, Math.round(revealFrameW * dpr)));
+        c.height = Math.max(1, Math.round(c.width * src.height / src.width));
+        linesCtx = c.getContext("2d");
+        linesPainter = createStripPainter();
       }
       function paintReveal(ms) {
         /* the one big line: alone first, then shrinking toward its
@@ -2367,18 +2429,21 @@
         heroEl.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) +
           "px) scale(" + hero.scale.toFixed(4) + ")";
         $("heroLang").style.opacity = hero.langOpacity.toFixed(3);
-        /* tiles flying in from above, below, left and right */
-        for (var i = 0; i < tileEls.length; i++) {
-          var item = tileEls[i];
-          var st = tileStateAt(ms, item.t);
-          item.el.style.opacity = st.opacity.toFixed(3);
-          item.el.style.transform = "translate(" + (st.dx * revealFrameW).toFixed(1) +
-            "px," + (st.dy * revealFrameH).toFixed(1) + "px) scale(" + st.scale.toFixed(4) + ")";
+        /* every other line sliding in from around, one by one, and
+           joining into the portrait row by row */
+        var c = $("linesCanvas");
+        if (linesPainter && linesCtx) {
+          linesCtx.globalAlpha = 1;
+          linesCtx.fillStyle = bgColor();
+          linesCtx.fillRect(0, 0, c.width, c.height);
+          paintStrips(linesPainter, linesCtx,
+            currentEntry ? currentEntry.preview : artFull,
+            c.width, c.height, ms);
         }
       }
       /* Play the reveal. Resolves true when it finishes, false if a
          newer render interrupted it. The main canvas stays concealed
-         until the tiles have settled exactly into place. */
+         until the lines have joined exactly into place. */
       function playReveal() {
         cancelReveal(true);
         hideTip(true);
@@ -2391,9 +2456,9 @@
         phraseEl.style.fontSize = len <= 12 ? "clamp(2.6rem, 11vw, 4.6rem)"
           : len <= 22 ? "clamp(2rem, 8.5vw, 3.4rem)"
           : "clamp(1.5rem, 6.5vw, 2.5rem)";
-        buildTiles();
+        buildLines();
         canvas.classList.add("concealed");
-        $("tiles").classList.add("on");
+        $("linesCanvas").classList.add("on");
         $("heroLine").classList.add("on");
         state.animating = true;
         var pill = $("progressPill"), pct = $("progressPct");
@@ -2419,13 +2484,11 @@
             } else {
               revealRaf = 0;
               state.animating = false;
-              /* tiles now match the portrait exactly: uncover it */
+              /* lines now match the portrait exactly: uncover it */
               paintDisplayCanvas();
               canvas.classList.remove("concealed");
               setTimeout(function () {
-                $("tiles").classList.remove("on");
-                $("tiles").innerHTML = "";
-                tileEls = [];
+                hideLines();
                 $("heroLine").classList.remove("on");
                 $("heroLine").style.opacity = "0";
                 pill.classList.remove("on");
@@ -2806,31 +2869,18 @@
         $("videoBtnLabel").textContent =
           "Download Video (" + videoExtFor(initialFormats[0]).toUpperCase() + ")";
       }
+      var videoPainter = null;
       function drawVideoFrame(vctx, W, H, ms) {
         /* the identical reveal the screen plays: one big line first,
-           shrinking into its place while tiles of lines arrive from
-           above, below, left and right — same timing, same layout */
+           shrinking into its place while every other line slides in
+           from around, one by one — same timing, same layout */
         vctx.fillStyle = bgColor();
         vctx.fillRect(0, 0, W, H);
         if (ms >= REVEAL_MS) {
           vctx.drawImage(artFull, 0, 0, W, H);
         } else {
-          var layout = tileLayout();
-          for (var i = 0; i < layout.length; i++) {
-            var t = layout[i];
-            var st = tileStateAt(ms, t);
-            if (st.opacity <= 0) continue;
-            var dw = (t.x1 - t.x0) * W, dh = (t.y1 - t.y0) * H;
-            vctx.save();
-            vctx.globalAlpha = st.opacity;
-            vctx.translate(t.cx * W + st.dx * W, t.cy * H + st.dy * H);
-            vctx.scale(st.scale, st.scale);
-            vctx.drawImage(artFull,
-              t.x0 * artFull.width, t.y0 * artFull.height,
-              (t.x1 - t.x0) * artFull.width, (t.y1 - t.y0) * artFull.height,
-              -dw / 2, -dh / 2, dw, dh);
-            vctx.restore();
-          }
+          if (!videoPainter) videoPainter = createStripPainter();
+          paintStrips(videoPainter, vctx, artFull, W, H, ms);
         }
         var hero = heroStateAt(ms);
         if (hero.opacity > 0.01 && ms < REVEAL_MS) {
@@ -2874,6 +2924,7 @@
         var vcanvas = document.createElement("canvas");
         vcanvas.width = vw; vcanvas.height = vh;
         var vctx = vcanvas.getContext("2d");
+        videoPainter = createStripPainter();
         drawVideoFrame(vctx, vw, vh, 0);
 
         var recorder;
