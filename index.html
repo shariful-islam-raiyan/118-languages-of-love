@@ -203,8 +203,10 @@
       .art-zoom.animating { will-change: transform; }
       #artCanvas { display: block; width: 100%; height: auto; max-width: 100%; cursor: crosshair; transition: opacity 0.22s ease; }
       /* The portrait stays fully concealed while it loads and while the
-         single-line reveal plays; it is only uncovered at the settle. */
-      #artCanvas.concealed { opacity: 0; }
+         single-line reveal plays; it is only uncovered at the settle.
+         visibility (not just opacity) so concealment is instant — a
+         fading canvas could still be glimpsed through the gate. */
+      #artCanvas.concealed { opacity: 0; visibility: hidden; }
 
       /* ---------- loading gate: no image anywhere until 100% ---------- */
       .load-gate {
@@ -218,6 +220,10 @@
         transition: opacity 0.45s ease, visibility 0.45s;
       }
       .load-gate.off { opacity: 0; visibility: hidden; pointer-events: none; }
+      /* The gate appears instantly and fully opaque when loading starts
+         (no fade-in the photo could show through); it only fades out,
+         after 100%. */
+      .load-gate:not(.off) { transition: none; }
       .load-gate.light {
         background:
           radial-gradient(420px 300px at 50% 38%, rgba(255, 143, 171, 0.35), transparent 70%),
@@ -375,7 +381,10 @@
         object-fit: cover; background: var(--card-solid);
         transition: opacity 0.3s ease;
       }
-      .orig-img.concealed { opacity: 0; }
+      /* Instant blank while loading: visibility flips immediately, so
+         the original photo can never fade through its gate. It only
+         fades in after 100%, when the class is removed. */
+      .orig-img.concealed { opacity: 0; visibility: hidden; }
       .orig-gate {
         position: absolute; inset: 0; display: flex; flex-direction: column;
         align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px;
@@ -383,6 +392,7 @@
         opacity: 1; visibility: visible; transition: opacity 0.4s ease, visibility 0.4s;
       }
       .orig-gate.off { opacity: 0; visibility: hidden; pointer-events: none; }
+      .orig-gate:not(.off) { transition: none; }
       .orig-gate .gate-pct-sm { font-family: "Playfair Display", serif; font-weight: 800; font-size: 1.6rem; }
       .orig-gate p { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
       .orig-cap { color: var(--muted); font-size: 0.92rem; margin: 10px 2px 0; text-align: center; line-height: 1.55; }
@@ -881,7 +891,7 @@
         view: "art", compare: 50,
         cells: [], cols: 0, rows: 0, cellW: 0, cellH: 0, imgH: 0,
         animating: false, recording: false, loading: true, overlayKey: "",
-        pendingOrigSrc: "", pendingOrigCap: "", pendingIsDemo: true
+        pendingOrigSrc: "", pendingOrigCap: "", pendingOverlaySrc: "", pendingIsDemo: true
       };
       var DETAILS = {
         classic: { cols: 42, targetW: 2100, cellH: 13 },
@@ -1140,9 +1150,11 @@
         }
       }
       function prepareOverlay(sc) {
-        /* compare overlay uses the same crop, so original and art align;
-           it is prepared early but only ever shown after loading is 100% */
-        var ov = $("origOverlay");
+        /* compare overlay uses the same crop, so original and art align.
+           While loading, the photo is kept OUT of the DOM entirely and
+           only parked in pendingOverlaySrc; hideGate() puts it into the
+           overlay element after loading reaches 100%, so no rendering
+           of the photo exists anywhere on the page before that. */
         var key = state.imgId + ":" + sc.sx + "," + sc.sy + "," + sc.cw + "," + sc.ch;
         if (key !== state.overlayKey) {
           state.overlayKey = key;
@@ -1154,7 +1166,9 @@
             var octx = oc.getContext("2d");
             octx.fillStyle = "#ffffff"; octx.fillRect(0, 0, oc.width, oc.height);
             octx.drawImage(state.img, sc.sx, sc.sy, sc.cw, sc.ch, 0, 0, oc.width, oc.height);
-            ov.src = oc.toDataURL("image/jpeg", 0.88);
+            var dataUrl = oc.toDataURL("image/jpeg", 0.88);
+            if (state.loading) state.pendingOverlaySrc = dataUrl;
+            else $("origOverlay").src = dataUrl;
           } catch (e) { /* the artwork still works without the overlay */ }
         }
       }
@@ -1504,12 +1518,29 @@
         hideTip(true);
         canvas.classList.add("concealed");
         $("bands").classList.remove("on");
+        $("bands").innerHTML = "";
+        bandEls = [];
         $("heroLine").classList.remove("on");
         $("heroLine").style.opacity = "0";
-        $("origOverlay").style.clipPath = "inset(0 100% 0 0)";
+        /* Every rendering of the photo leaves the page right now, in
+           this same frame: the Original panel and the compare overlay
+           lose their image sources entirely (not just a fade or a
+           clip), so nothing can show through while the gate is below
+           100% — on the first demo load and on every new upload. The
+           incoming photo waits in pendingOrigSrc / pendingOverlaySrc
+           and only enters the DOM in hideGate(), after 100%. */
+        var ov = $("origOverlay");
+        ov.removeAttribute("src");
+        ov.style.clipPath = "inset(0 100% 0 0)";
+        ov.style.visibility = "hidden";
+        state.overlayKey = "";
+        state.pendingOverlaySrc = "";
         $("divider").style.display = "none";
+        $("compareRange").classList.remove("on");
         $("demoPill").style.display = "none";
-        $("origThumb").classList.add("concealed");
+        var thumb = $("origThumb");
+        thumb.classList.add("concealed");
+        thumb.removeAttribute("src");
         $("origGate").classList.remove("off");
         var gate = $("loadGate");
         gate.classList.toggle("light", state.bg === "light");
@@ -1517,7 +1548,24 @@
         setControlsEnabled(false);
         setGate(0, "Reading your photo…");
       }
+      /* Called only after the gate has reached exactly 100%: this is
+         the first moment the photo itself is put into the page — the
+         Original panel and compare overlay receive their sources here,
+         as the reveal animation is about to start. */
       function hideGate() {
+        if (state.pendingOrigSrc) {
+          $("origThumb").src = state.pendingOrigSrc;
+          state.pendingOrigSrc = "";
+        }
+        if (state.pendingOrigCap) {
+          $("origCap").innerHTML = state.pendingOrigCap;
+          state.pendingOrigCap = "";
+        }
+        if (state.pendingOverlaySrc) {
+          $("origOverlay").src = state.pendingOverlaySrc;
+          state.pendingOverlaySrc = "";
+        }
+        $("origOverlay").style.visibility = "";
         $("loadGate").classList.add("off");
         $("origGate").classList.add("off");
         $("origThumb").classList.remove("concealed");
@@ -1586,15 +1634,9 @@
             if (!alive() || !entry) return;
             drawNameBandTo(fctx, artFull.width, entry.geom.imgH, 1, entry.name, entry.style, entry.bg);
             fullKey = entry.key;
-            /* the original photo joins only now, never before 100% */
-            if (state.pendingOrigSrc) {
-              $("origThumb").src = state.pendingOrigSrc;
-              state.pendingOrigSrc = "";
-            }
-            if (state.pendingOrigCap) {
-              $("origCap").innerHTML = state.pendingOrigCap;
-              state.pendingOrigCap = "";
-            }
+            /* The original photo is deliberately NOT put into the page
+               here: it stays parked in pendingOrigSrc until hideGate(),
+               after the gate has reached exactly 100%. */
             setGate(98, "Almost ready…");
             var minGate = 1150 - (performance.now() - gateStart);
             return wait(Math.max(120, minGate));
