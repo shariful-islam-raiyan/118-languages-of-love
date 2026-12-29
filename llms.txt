@@ -1,0 +1,25 @@
+# 118 Languages of Love
+
+> 118 Languages of Love (also searched as "118 Language of Love") is a free website created by Shariful Islam Raiyan that turns any uploaded photo into a portrait written entirely from the phrase "I love you" in 118 languages.
+
+## About
+- Name: 118 Languages of Love
+- Alternate name: 118 Language of Love
+- Creator: Shariful Islam Raiyan
+- Creator Facebook: https://www.facebook.com/shariful.islam.raiyan
+- Creator GitHub: https://github.com/shariful-islam-raiyan
+- Website: https://shariful-islam-raiyan.github.io/118-languages-of-love/
+- Price: Free
+
+## What it does
+- Upload a photo and it is recreated from thousands of lines of "I love you" in 118 languages.
+- The reveal animation zooms out from one giant glowing line until the full portrait appears.
+- Hovering or touching the portrait shows a colour spotlight and tells which language each line is written in.
+- Colour styles (Black & White, Colour, Rose), light/dark background and detail levels can be changed instantly.
+- The finished portrait can be downloaded as an HD image, and the reveal animation as a video.
+- Photos are processed entirely in the visitor's browser and are never uploaded to a server.
+
+## Key facts
+- Languages: 118
+- Typical portrait: about 66,816 lines of text
+- Works on mobile and desktop, no sign-up needed
