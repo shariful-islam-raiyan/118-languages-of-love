@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a0610"/>
+  <g font-family="Georgia, serif" font-size="26" opacity="0.45">
+    <text x="40" y="60" fill="#ffd6a5">I love you</text>
+    <text x="820" y="55" fill="#ff8fab">Te amo</text>
+    <text x="60" y="590" fill="#c4b5fd">Je t'aime</text>
+    <text x="880" y="595" fill="#ffd6a5">Volim te</text>
+    <text x="470" y="48" fill="#f9a8d4">Ich liebe dich</text>
+    <text x="450" y="605" fill="#ff8fab">Mahal kita</text>
+  </g>
+  <rect x="110" y="120" width="980" height="390" rx="36" fill="#0c0714" stroke="#ff8fab" stroke-width="3"/>
+  <text x="600" y="255" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="74" fill="#fff0d6">118 Languages of Love</text>
+  <text x="600" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#ff8fab">Your photo, written in 'I love you'</text>
+  <text x="600" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#c4b5fd">in 118 languages — free</text>
+  <text x="600" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="30" fill="#ffffff">Created by Shariful Islam Raiyan</text>
+</svg>
